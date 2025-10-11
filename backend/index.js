@@ -21,6 +21,7 @@ app.use("/api", authRoutes);
 
 
 
+
 (async () => {
   try {
     await connectDB();

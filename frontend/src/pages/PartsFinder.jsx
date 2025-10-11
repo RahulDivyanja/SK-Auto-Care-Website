@@ -4,11 +4,12 @@ import brandData from "../assets/brandsData";
 import { FiSearch, FiX } from "react-icons/fi";
 import { useState, useEffect } from "react";
 import API from "../services/api";
+import { useNavigate } from "react-router-dom";
 
 const PartsFinder = () => {
   const { brandName } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-
+  const navigate = useNavigate()
   // URL params - prefer path param first, then query param
   const initialBrand = brandName || searchParams.get("brand") || "";
   const initialCategory = searchParams.get("category") || "";
@@ -135,7 +136,7 @@ const PartsFinder = () => {
 
   const handleBuyNow = (product) => {
     // Redirect to a checkout page or open a payment modal
-    alert(`Proceeding to buy: ${product.name} for $${product.price}`);
+    navigate("/checkout", { state: { product: product } });
   };
 
   return (
@@ -382,7 +383,7 @@ const PartsFinder = () => {
                         <img
                           src={product.images[0]}
                           alt="image"
-                          className="w-full h-auto md:h-40 m-auto"
+                          className="w-full h-auto md:h-40 m-auto rounded-2xl"
                         />
                         <h3 className="text-lg font-semibold text-white">
                           {product.name}
@@ -391,11 +392,11 @@ const PartsFinder = () => {
                           {product.brand.name + " " + product.model}
                         </span>
                         {/* <p className="text-gray-400">{product.description}</p> */}
-                        <span className="text-red-300"> ${product.price}</span>
+                        <span className="text-amber-600"> ${product.price}</span>
 
                         <button
                           onClick={() => handleBuyNow(product)}
-                          className="bg-blue-500 text-white font-bold py-1 px-2 rounded m-auto w-full hover:bg-blue-600 transition duration-200"
+                          className="bg-amber-500 text-white font-bold py-1 px-2 rounded m-auto w-full hover:bg-amber-600 transition duration-200"
                         >
                           Buy Now!
                         </button>

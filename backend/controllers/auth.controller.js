@@ -1,6 +1,44 @@
 import Product from "../models/product.model.js";
 import Brand from "../models/brand.model.js";
 import Category from "../models/category.model.js";
+import Stripe from "stripe";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+// Lazily instantiate Stripe so missing env doesn't crash the app at import time.
+let _stripeClient = null;
+function getStripe() {
+  if (_stripeClient) return _stripeClient;
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) {
+    throw new Error(
+      "STRIPE_SECRET_KEY is not set. Set STRIPE_SECRET_KEY in backend/.env or environment"
+    );
+  }
+  _stripeClient = new Stripe(key);
+  return _stripeClient;
+}
+
+// Helper: validate and normalize image URLs for Stripe.
+function sanitizeImageUrl(url) {
+  if (!url || typeof url !== "string") return null;
+  // Trim whitespace
+  const trimmed = url.trim();
+  if (trimmed.length === 0) return null;
+  // Reject data URLs and non-http(s) schemes
+  if (/^data:/i.test(trimmed)) return null;
+  try {
+    const u = new URL(trimmed, "http://example.com");
+    // Ensure absolute http(s) URL
+    if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+    // Stripe requires URLs <= 2048 characters
+    if (trimmed.length > 2048) return null;
+    return u.href;
+  } catch (err) {
+    return null;
+  }
+}
 
 // Add brand
 export const addBrand = async (req, res) => {
@@ -102,7 +140,12 @@ export const getFilteredProducts = async (req, res) => {
       brand = await Brand.findOne({
         $or: [
           { slug: normalized.toLowerCase() },
-          { name: new RegExp(`^${normalized.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") },
+          {
+            name: new RegExp(
+              `^${normalized.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+              "i"
+            ),
+          },
         ],
       });
       if (!brand) return res.status(404).json({ message: "Brand not found" });
@@ -111,11 +154,20 @@ export const getFilteredProducts = async (req, res) => {
     const conditions = {};
     if (brand) conditions.brand = brand._id;
     if (q) {
-      const safe = String(q).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const safe = String(q)
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       conditions.name = new RegExp(safe, "i");
     }
     if (category) {
-      const cat = await Category.findOne({ name: new RegExp(`^${String(category).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") });
+      const cat = await Category.findOne({
+        name: new RegExp(
+          `^${String(category)
+            .trim()
+            .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+          "i"
+        ),
+      });
       if (cat) conditions.category = cat._id;
     }
 
@@ -130,5 +182,49 @@ export const getFilteredProducts = async (req, res) => {
     res.json({ products, total, page, pages });
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+};
+
+export const stripePayment = async (req, res) => {
+  try {
+    const { product } = req.body;
+    const stripe = getStripe();
+
+    // sanitize images: strip invalid/too-long URLs
+    const images = Array.isArray(product?.images)
+      ? product.images
+      : [product?.image];
+    const sanitizedImages = (images || [])
+      .map(sanitizeImageUrl)
+      .filter(Boolean)
+      .slice(0, 8); // Stripe accepts small arrays; keep a reasonable limit
+
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ["card"],
+      mode: "payment",
+      line_items: [
+        {
+          price_data: {
+            currency: "usd",
+            product_data: {
+              name: product.name,
+              brand: product.brand,
+              model: product.model,
+              description: product.description,
+              images: sanitizedImages,
+            },
+            unit_amount: Math.round(product.price * 100), // Convert to cents
+          },
+          quantity: 1,
+        },
+      ],
+      success_url: "http://localhost:5173/success",
+      cancel_url: "http://localhost:5173/cancel",
+    });
+
+    res.json({ id: session.id, url: session.url });
+  } catch (error) {
+    console.error("Stripe error:", error);
+    res.status(500).json({ error: "Payment failed" });
   }
 };
