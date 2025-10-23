@@ -187,7 +187,8 @@ export const getFilteredProducts = async (req, res) => {
 
 export const stripePayment = async (req, res) => {
   try {
-    const { product } = req.body;
+    const { product,  quantity: rawQuantity  } = req.body;
+    const quantity = Math.max(1, Math.min(parseInt(rawQuantity, 10) || 1, 100));
     const stripe = getStripe();
 
     // sanitize images: strip invalid/too-long URLs
@@ -197,7 +198,7 @@ export const stripePayment = async (req, res) => {
     const sanitizedImages = (images || [])
       .map(sanitizeImageUrl)
       .filter(Boolean)
-      .slice(0, 8); // Stripe accepts small arrays; keep a reasonable limit
+      .slice(0, 8);
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
@@ -208,18 +209,16 @@ export const stripePayment = async (req, res) => {
             currency: "usd",
             product_data: {
               name: product.name,
-              brand: product.brand,
-              model: product.model,
               description: product.description,
               images: sanitizedImages,
             },
-            unit_amount: Math.round(product.price * 100), // Convert to cents
+            unit_amount: Math.round(product.price * 100), 
           },
-          quantity: 1,
+          quantity,
         },
       ],
-      success_url: "http://localhost:5173/success",
-      cancel_url: "http://localhost:5173/cancel",
+      success_url: "http://192.168.8.164:5173/success",
+      cancel_url: "http://192.168.8.164:5173/cancel",
     });
 
     res.json({ id: session.id, url: session.url });
@@ -228,3 +227,19 @@ export const stripePayment = async (req, res) => {
     res.status(500).json({ error: "Payment failed" });
   }
 };
+
+export const placeOrder = async (req, res) => {
+  try {
+    const {userName,userEmail,address,mobile,productList,totalAmount} = req.body;
+    if(!userName || !userEmail || !address || !mobile || !productList || !totalAmount){
+      return res.status(400).json({message: "All fields are required"});
+    }
+    const newOrder = new Order({userName,userEmail,address,mobile,productList,totalAmount});
+    await newOrder.save();
+    res.status(201).json(newOrder);
+    
+  } catch (error) {
+    console.error("Error placing order:", error);
+    res.status(500).json({ error: "Failed to place order" });
+  }
+}

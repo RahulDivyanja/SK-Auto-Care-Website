@@ -8,7 +8,8 @@ const orderSchema = new mongoose.Schema({
     productList: [{ type: String, required: true }],
     totalAmount: { type: Number, required: true },
     orderDate: { type: Date, default: Date.now },
-    status: { type: String, default: 'Pending' }
+    status: { type: String, default: 'Pending' },
+    paymentStatus: { type: String, default: 'Unpaid' },
     
 })
 

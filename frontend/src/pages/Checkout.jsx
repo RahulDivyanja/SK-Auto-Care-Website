@@ -2,14 +2,19 @@ import React, { useState, useEffect, useMemo } from "react";
 import { toast } from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import { loadStripe } from "@stripe/stripe-js";
+import Popup from "reactjs-popup";
+import "reactjs-popup/dist/index.css";
+import { TermsContent } from "../components/Terms";
+import {PoliciesContent} from '../components/Policies';
 import API from "../services/api";
 
 const Checkout = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [quantity, setQuantity] = useState(1);
 
   const stripePublishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
-  console.log(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
+
   const stripePromise = useMemo(() => {
     return stripePublishableKey ? loadStripe(stripePublishableKey) : null;
   }, [stripePublishableKey]);
@@ -18,6 +23,8 @@ const Checkout = () => {
     () => location.state?.product || {},
     [location.state]
   );
+  const unitPrice = Number(product?.price || 0);
+  const total = useMemo(() => unitPrice * quantity, [unitPrice, quantity]);
 
   const handlePayment = async (e) => {
     e.preventDefault();
@@ -31,10 +38,10 @@ const Checkout = () => {
       return;
     }
 
-    // NOTE: stripe.redirectToCheckout was removed — use session.url returned by the server.
     try {
       const apiRes = await API.post("/payments/create-checkout-session", {
         product,
+        quantity,
       });
       const session = apiRes.data;
 
@@ -86,7 +93,7 @@ const Checkout = () => {
     <div className="min-h-screen bg-gradient-to-r from-gray-900 to-gray-800 flex items-center justify-center p-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white rounded-2xl shadow-2xl w-full max-w-6xl overflow-hidden">
         {/* Left Side - User Details Form */}
-        <div className="p-8 flex flex-col justify-between">
+        <div className="order-2 p-8 flex flex-col justify-between">
           <div>
             <h2 className="text-2xl font-bold text-gray-900 mb-6">
               Delivery Details
@@ -138,6 +145,101 @@ const Checkout = () => {
                   className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none"
                 />
               </div>
+              <div className="flex flex-row m-auto gap-5 mt-4 items-center justify-start">
+                <label className="block text-gray-700 mb-1 font-medium">
+                  Quantity:
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={quantity}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value || "1", 10);
+                    setQuantity(
+                      Number.isFinite(v) && v > 0 ? Math.min(v, 100) : 1
+                    );
+                  }}
+                  className="w-24 border border-gray-300 rounded-lg px-3 py-2"
+                />
+              </div>
+
+              {/* Terms and Conditions */}
+              <div className="flex items-center text-sm text-gray-600 gap-2 mb-[-0.3rem] mt-2 py-3">
+                <input type="checkbox" required />
+                <span>
+                  I agree to the{" "}
+                  <Popup
+                    modal
+                    nested
+                    trigger={
+                      <button
+                        type="button"
+                        className="underline text-amber-600"
+                      >
+                        Terms and Conditions
+                      </button>
+                    }
+                  >
+                    {(close) => (
+                      <div className="bg-white rounded-lg max-w-3xl w-full p-6 relative">
+                        <button
+                          onClick={close}
+                          className="absolute right-6 top-6 text-gray-500 hover:text-gray-700 text-xl"
+                          aria-label="Close"
+                        >
+                          ×
+                        </button>
+                        <h2 className="text-2xl font-semibold mb-4">
+                          Terms and Conditions
+                        </h2>
+                        <div className="overflow-y-auto max-h-[60vh] px-1">
+                          <TermsContent />
+                        </div>
+                        <div className="mt-4 flex justify-end">
+                          <button
+                            onClick={close}
+                            className="px-4 py-2 bg-amber-500 text-white rounded hover:bg-amber-600"
+                          >
+                            Close
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </Popup>{" "}
+                  and{" "}
+                  <Popup
+                    modal
+                    nested
+                    trigger={
+                      <button
+                        type="button"
+                        className="underline text-amber-600"
+                      >
+                        Privacy Policy
+                      </button>
+                    }
+                  >
+                    {(close) => (
+                      <div className="bg-white rounded-lg max-w-xl p-6">
+                        <button
+                          onClick={close}
+                          className="float-right text-gray-500 hover:text-gray-700"
+                        >
+                          ×
+                        </button>
+                        <h2 className="text-xl font-bold mb-4">
+                          Privacy Policy
+                        </h2>
+                        <div className="text-sm text-gray-700 max-h-72 overflow-y-auto">
+                          <PoliciesContent />
+                        </div>
+                      </div>
+                    )}
+                  </Popup>
+                  . <span className="text-red-500">*</span>
+                </span>
+              </div>
 
               <button
                 type="submit"
@@ -157,7 +259,7 @@ const Checkout = () => {
         </div>
 
         {/* Right Side - Product Details */}
-        <div className="bg-gray-100 p-8 flex flex-col justify-center items-center border-l border-gray-300">
+        <div className="order-1 bg-gray-100 p-8 flex flex-col justify-center items-center border-l border-gray-300">
           <h3 className="text-2xl font-semibold text-gray-800 mb-4">
             Product Summary
           </h3>
@@ -230,6 +332,7 @@ const Checkout = () => {
             <p className="text-amber-600 text-2xl font-bold mt-2">
               ${product.price}
             </p>
+            <div className="text-lg font-semibold">Total: ${total}</div>
             <hr className="my-3" />
 
             <div className="mt-4 text-left max-w-md">
