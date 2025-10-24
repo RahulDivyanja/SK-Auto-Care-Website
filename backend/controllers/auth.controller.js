@@ -1,6 +1,7 @@
 import Product from "../models/product.model.js";
 import Brand from "../models/brand.model.js";
 import Category from "../models/category.model.js";
+import Order from "../models/order.model.js";
 import Stripe from "stripe";
 import dotenv from "dotenv";
 
@@ -234,6 +235,19 @@ export const placeOrder = async (req, res) => {
     if(!userName || !userEmail || !address || !mobile || !productList || !totalAmount){
       return res.status(400).json({message: "All fields are required"});
     }
+    
+    
+    if (typeof productList === "string") {
+      try {
+        productList = JSON.parse(productList);
+      } catch {
+        return res.status(400).json({ message: "productList must be an array or JSON string" });
+      }
+    }
+    if (!Array.isArray(productList)) {
+      return res.status(400).json({ message: "productList must be an array" });
+    }
+    
     const newOrder = new Order({userName,userEmail,address,mobile,productList,totalAmount});
     await newOrder.save();
     res.status(201).json(newOrder);
@@ -241,5 +255,30 @@ export const placeOrder = async (req, res) => {
   } catch (error) {
     console.error("Error placing order:", error);
     res.status(500).json({ error: "Failed to place order" });
+  }
+}
+export const updateOrder = async (req,res) => {
+  try {
+    const {orderId,status,paymentStatus} = req.body;
+    if(!orderId){
+      return res.status(400).json({message: "Order ID is required"});
+    }
+    const order = await Order.findById(orderId);
+    if(!order){
+      return res.status(404).json({message: "Order not found"});
+    }
+    if(status){
+      order.status = status;
+    }
+    if(paymentStatus){
+      order.paymentStatus = paymentStatus;
+    } 
+    await order.save(); 
+    res.status(200).json(order);
+       
+
+  } catch (error) {
+    console.error("Error updating order:", error);
+    res.status(500).json({ error: "Failed to update order" });
   }
 }
