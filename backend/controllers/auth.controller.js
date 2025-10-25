@@ -188,7 +188,7 @@ export const getFilteredProducts = async (req, res) => {
 
 export const stripePayment = async (req, res) => {
   try {
-    const { product,  quantity: rawQuantity  } = req.body;
+    const { product, quantity: rawQuantity } = req.body;
     const quantity = Math.max(1, Math.min(parseInt(rawQuantity, 10) || 1, 100));
     const stripe = getStripe();
 
@@ -213,13 +213,13 @@ export const stripePayment = async (req, res) => {
               description: product.description,
               images: sanitizedImages,
             },
-            unit_amount: Math.round(product.price * 100), 
+            unit_amount: Math.round(product.price * 100),
           },
           quantity,
         },
       ],
-      success_url: "http://192.168.8.164:5173/success",
-      cancel_url: "http://192.168.8.164:5173/cancel",
+      success_url: `${process.env.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${process.env.FRONTEND_URL}/cancel?session_id={CHECKOUT_SESSION_ID}`,
     });
 
     res.json({ id: session.id, url: session.url });
@@ -228,57 +228,98 @@ export const stripePayment = async (req, res) => {
     res.status(500).json({ error: "Payment failed" });
   }
 };
-
-export const placeOrder = async (req, res) => {
+export const verifyStripeSession = async (req, res) => {
   try {
-    const {userName,userEmail,address,mobile,productList,totalAmount} = req.body;
-    if(!userName || !userEmail || !address || !mobile || !productList || !totalAmount){
-      return res.status(400).json({message: "All fields are required"});
+    const { session_id } = req.query;
+    if (!session_id)
+      return res.status(400).json({ error: "session_id is required" });
+
+    const stripe = getStripe();
+    const session = await stripe.checkout.sessions.retrieve(session_id, {
+      expand: ["payment_intent"],
+    });
+
+    const paid = session.payment_status === "paid";
+    return res.json({
+      paid,
+      amount_total: session.amount_total,
+      currency: session.currency,
+      payment_intent_status: session.payment_intent?.status || null,
+      id: session.id,
+    });
+  } catch (err) {
+    console.error("Verify session error:", err);
+    return res.status(500).json({ error: "Failed to verify payment session" });
+  }
+};
+export const createOrder = async (req, res) => {
+  try {
+    const { userName, userEmail, address, mobile, productList, totalAmount } =
+      req.body;
+    if (
+      !userName ||
+      !userEmail ||
+      !address ||
+      !mobile ||
+      !productList ||
+      !totalAmount
+    ) {
+      return res.status(400).json({ message: "All fields are required" });
     }
-    
-    
+
     if (typeof productList === "string") {
       try {
         productList = JSON.parse(productList);
       } catch {
-        return res.status(400).json({ message: "productList must be an array or JSON string" });
+        return res
+          .status(400)
+          .json({ message: "productList must be an array or JSON string" });
       }
     }
     if (!Array.isArray(productList)) {
       return res.status(400).json({ message: "productList must be an array" });
     }
-    
-    const newOrder = new Order({userName,userEmail,address,mobile,productList,totalAmount});
+
+    const newOrder = new Order({
+      userName,
+      userEmail,
+      address,
+      mobile,
+      productList,
+      totalAmount,
+    });
     await newOrder.save();
     res.status(201).json(newOrder);
-    
   } catch (error) {
     console.error("Error placing order:", error);
     res.status(500).json({ error: "Failed to place order" });
   }
-}
-export const updateOrder = async (req,res) => {
+};
+export const updateOrder = async (req, res) => {
   try {
-    const {orderId,status,paymentStatus} = req.body;
-    if(!orderId){
-      return res.status(400).json({message: "Order ID is required"});
+    const orderId = req.params.orderId || req.body.orderId;
+    if (!orderId) {
+      return res.status(400).json({ message: "Order ID is required" });
     }
-    const order = await Order.findById(orderId);
-    if(!order){
-      return res.status(404).json({message: "Order not found"});
-    }
-    if(status){
-      order.status = status;
-    }
-    if(paymentStatus){
-      order.paymentStatus = paymentStatus;
-    } 
-    await order.save(); 
-    res.status(200).json(order);
-       
+    const { status, paymentStatus } = req.body;
+    const updates = {};
+    if (typeof status === "string") updates.status = status;
+    if (typeof paymentStatus === "string")
+      updates.paymentStatus = paymentStatus;
 
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: "Nothing to update" });
+    }
+    const updated = await Order.findByIdAndUpdate(orderId, updates, {
+      new: true,
+    });
+    if (!updated) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+
+    res.status(200).json(updated);
   } catch (error) {
     console.error("Error updating order:", error);
     res.status(500).json({ error: "Failed to update order" });
   }
-}
+};

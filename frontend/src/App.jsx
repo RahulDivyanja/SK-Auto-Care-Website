@@ -5,6 +5,8 @@ import { Navbar } from "./components/Navbar";
 import Footer from "./components/Footer";
 import PartsFinder from "./pages/PartsFinder";
 import Checkout from "./pages/Checkout";
+import PaymentSuccess from "./pages/PaymentSuccess";
+import PaymentCancel from "./pages/PaymentCancel"
 import { Toaster } from "react-hot-toast";
 
 const App = () => {
@@ -20,6 +22,9 @@ const App = () => {
           <Route path="*" element={<Navigate to="/" replace />} />
           <Route path="brands/:brandName" element={<PartsFinder />} />
           <Route path="checkout" element={<Checkout />} />
+          <Route path="success/" element={<PaymentSuccess />} />
+          <Route path="cancel/" element={<PaymentCancel />} />
+
         </Routes>
       </main>
       {hideLayout && <Footer />}

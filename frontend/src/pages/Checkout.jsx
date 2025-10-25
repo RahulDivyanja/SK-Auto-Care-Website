@@ -5,13 +5,18 @@ import { loadStripe } from "@stripe/stripe-js";
 import Popup from "reactjs-popup";
 import "reactjs-popup/dist/index.css";
 import { TermsContent } from "../components/Terms";
-import {PoliciesContent} from '../components/Policies';
+import { PoliciesContent } from "../components/Policies";
 import API from "../services/api";
 
 const Checkout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [quantity, setQuantity] = useState(1);
+
+  const [fullName, setFullName] = useState("");
+  const [address, setAddress] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
+  const [email, setEmail] = useState("");
 
   const stripePublishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
 
@@ -30,7 +35,6 @@ const Checkout = () => {
     e.preventDefault();
 
     if (!stripePromise) {
-      // Developer-friendly fallback when the key is missing.
       console.error(
         "Stripe publishable key is not set. Set VITE_STRIPE_PUBLISHABLE_KEY in your .env"
       );
@@ -39,6 +43,27 @@ const Checkout = () => {
     }
 
     try {
+      const orderPayload = {
+        userName: fullName,
+        userEmail: email,
+        address,
+        mobile: mobileNumber,
+        productList: [
+          {
+            productId: product.id || product._id,
+            name: product.name,
+            price: Number(product.price) || 0,
+            quantity,
+          },
+        ],
+        totalAmount: Number((unitPrice * quantity).toFixed(2)),
+      };
+      const orderRes = await API.post("/orders/place-order", orderPayload);
+      const Order = orderRes.data;
+      
+      const orderId = Order._id || Order.id || Order.orderId;
+      if (orderId) sessionStorage.setItem("lastOrderId", String(orderId));
+
       const apiRes = await API.post("/payments/create-checkout-session", {
         product,
         quantity,
@@ -107,6 +132,8 @@ const Checkout = () => {
                 <input
                   type="text"
                   placeholder="Enter your full name"
+                  onChange={(e) => setFullName(e.target.value)}
+                  value={fullName}
                   className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none"
                   required
                 />
@@ -119,6 +146,8 @@ const Checkout = () => {
                 <textarea
                   rows="3"
                   placeholder="Enter delivery address"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
                   className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none"
                   required
                 ></textarea>
@@ -131,6 +160,8 @@ const Checkout = () => {
                 <input
                   type="tel"
                   placeholder="e.g. +971 50 123 4567"
+                  value={mobileNumber}
+                  onChange={(e) => setMobileNumber(e.target.value)}
                   className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none"
                   required
                 />
@@ -142,6 +173,8 @@ const Checkout = () => {
                 <input
                   type="email"
                   placeholder="e.g. example@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-amber-500 focus:outline-none"
                 />
               </div>
