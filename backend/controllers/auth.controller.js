@@ -323,3 +323,68 @@ export const updateOrder = async (req, res) => {
     res.status(500).json({ error: "Failed to update order" });
   }
 };
+
+// List orders with optional filters (email, status, paymentStatus) and pagination
+export const listOrders = async (req, res) => {
+  try {
+    const {
+      email,
+      mobile,
+      status,
+      paymentStatus,
+      q,
+      page: rawPage,
+      limit: rawLimit,
+    } = req.query;
+
+    const page = Math.max(parseInt(rawPage, 10) || 1, 1);
+    const limit = Math.max(parseInt(rawLimit, 10) || 20, 1);
+    const skip = (page - 1) * limit;
+
+    const conditions = {};
+    if (email) conditions.userEmail = new RegExp(String(email).trim(), "i");
+    if (mobile) conditions.mobile = new RegExp(String(mobile).trim(), "i");
+    if (status) conditions.status = String(status).trim();
+    if (paymentStatus) conditions.paymentStatus = String(paymentStatus).trim();
+    if (q) {
+      const safe = String(q)
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      Object.assign(conditions, {
+        $or: [
+          { userName: new RegExp(safe, "i") },
+          { userEmail: new RegExp(safe, "i") },
+          { mobile: new RegExp(safe, "i") },
+          { orderId: new RegExp(safe, "i") },
+        ],
+      });
+    }
+
+    const total = await Order.countDocuments(conditions);
+    const orders = await Order.find(conditions)
+      .sort({ orderDate: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
+
+    const pages = Math.ceil(total / limit) || 1;
+    return res.json({ orders, total, page, pages });
+  } catch (error) {
+    console.error("Error listing orders:", error);
+    return res.status(500).json({ error: "Failed to fetch orders" });
+  }
+};
+
+// Delete a product by id
+export const deleteProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!id) return res.status(400).json({ message: "Product id is required" });
+    const deleted = await Product.findByIdAndDelete(id);
+    if (!deleted) return res.status(404).json({ message: "Product not found" });
+    return res.json({ ok: true, id });
+  } catch (error) {
+    console.error("Error deleting product:", error);
+    return res.status(500).json({ error: "Failed to delete product" });
+  }
+};

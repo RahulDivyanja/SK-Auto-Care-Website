@@ -1,0 +1,408 @@
+import React, { useEffect, useMemo, useState } from "react";
+import API from "../../services/api";
+
+const Stat = ({ label, value }) => (
+  <div className="bg-gray-800/60 rounded-lg p-4">
+    <div className="text-sm text-gray-300">{label}</div>
+    <div className="text-2xl font-semibold text-white">{value}</div>
+  </div>
+);
+
+const ProductRow = ({ p, onDelete }) => (
+  <tr className="border-t border-gray-700">
+    <td className="p-2">{p.name}</td>
+    <td className="p-2">${p.price?.toFixed?.(2) ?? p.price}</td>
+    <td className="p-2">{p.stock ?? 0}</td>
+    <td className="p-2">{p.brand?.name || "-"}</td>
+    <td className="p-2">{p.category?.name || "-"}</td>
+    <td className="p-2 text-right">
+      <button
+        onClick={() => onDelete(p._id)}
+        className="px-3 py-1 text-sm rounded bg-red-600 hover:bg-red-700 text-white"
+      >
+        Delete
+      </button>
+    </td>
+  </tr>
+);
+
+const OrderRow = ({ o, onMarkPaid, onStatus }) => (
+  <tr className="border-t border-gray-700 align-top">
+    <td className="p-2 whitespace-nowrap">{o.orderId || o._id}</td>
+    <td className="p-2">
+      <div className="font-medium">{o.userName}</div>
+      <div className="text-gray-400 text-sm">{o.userEmail}</div>
+      <div className="text-gray-400 text-sm">{o.mobile}</div>
+    </td>
+    <td className="p-2">${(o.totalAmount || 0).toFixed(2)}</td>
+    <td className="p-2">
+      <div>{new Date(o.orderDate).toLocaleString()}</div>
+      <div className="text-gray-400 text-sm">{o.address}</div>
+    </td>
+    <td className="p-2">
+      <div className="text-sm">{o.status}</div>
+      <div className="text-sm">Payment: {o.paymentStatus}</div>
+    </td>
+    <td className="p-2 text-right space-x-2 whitespace-nowrap">
+      <button
+        onClick={() => onStatus(o._id, "Shipped")}
+        className="px-3 py-1 text-sm rounded bg-gray-700 hover:bg-gray-600 text-white"
+      >
+        Mark Shipped
+      </button>
+      <button
+        onClick={() => onMarkPaid(o._id)}
+        className="px-3 py-1 text-sm rounded bg-amber-600 hover:bg-amber-500 text-white"
+      >
+        Mark Paid
+      </button>
+    </td>
+  </tr>
+);
+
+export default function Dashboard() {
+  // products
+  const [products, setProducts] = useState([]);
+  const [pLoading, setPLoading] = useState(false);
+  const [pName, setPName] = useState("");
+  const [pPrice, setPPrice] = useState("");
+  const [pStock, setPStock] = useState("");
+  const [pBrand, setPBrand] = useState("");
+  const [pCategory, setPCategory] = useState("");
+  const [pImages, setPImages] = useState("");
+  const [pDesc, setPDesc] = useState("");
+
+  // meta
+  const [brands, setBrands] = useState([]);
+  const [categories, setCategories] = useState([]);
+
+  // orders
+  const [orders, setOrders] = useState([]);
+  const [oLoading, setOLoading] = useState(false);
+  const [q, setQ] = useState("");
+
+  // stats
+  const totalRevenue = useMemo(
+    () => orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0),
+    [orders]
+  );
+
+  const loadProducts = async () => {
+    setPLoading(true);
+    try {
+      // use products endpoint with a larger limit
+      const { data } = await API.get("/products", {
+        params: { page: 1, limit: 100 },
+      });
+      setProducts(data?.products || []);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setPLoading(false);
+    }
+  };
+
+  const loadMeta = async () => {
+    // there are endpoints to create brands/categories but not list; reuse products payload population
+    // We'll fetch distinct brands/categories from current products as a simple fallback
+    try {
+      const { data } = await API.get("/products", {
+        params: { page: 1, limit: 100 },
+      });
+      const prods = data?.products || [];
+      setProducts(prods);
+      const brandsMap = new Map();
+      const categoriesMap = new Map();
+      prods.forEach((p) => {
+        if (p.brand?._id) brandsMap.set(p.brand._id, p.brand);
+        if (p.category?._id) categoriesMap.set(p.category._id, p.category);
+      });
+      setBrands(Array.from(brandsMap.values()));
+      setCategories(Array.from(categoriesMap.values()));
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const loadOrders = async (query = {}) => {
+    setOLoading(true);
+    try {
+      const { data } = await API.get("/orders", {
+        params: { limit: 100, ...query },
+      });
+      setOrders(data?.orders || []);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setOLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadMeta();
+    loadOrders();
+  }, []);
+
+  const handleAddProduct = async (e) => {
+    e.preventDefault();
+    if (!pName || !pPrice) return;
+
+    const payload = {
+      name: pName,
+      price: Number(pPrice),
+      stock: Number(pStock || 0),
+      brand: pBrand || undefined,
+      category: pCategory || undefined,
+      description: pDesc || undefined,
+      images: pImages
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    };
+    try {
+      await API.post("/product", payload);
+      setPName("");
+      setPPrice("");
+      setPStock("");
+      setPBrand("");
+      setPCategory("");
+      setPImages("");
+      setPDesc("");
+      await loadProducts();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleDeleteProduct = async (id) => {
+    if (!id) return;
+    if (!window.confirm("Delete this product?")) return;
+    try {
+      await API.delete(`/product/${id}`);
+      await loadProducts();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleSearchOrders = async (e) => {
+    e.preventDefault();
+    await loadOrders(q ? { q } : {});
+  };
+
+  const markPaid = async (orderId) => {
+    try {
+      await API.patch(`/orders/${orderId}`, { paymentStatus: "paid" });
+      await loadOrders(q ? { q } : {});
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const updateStatus = async (orderId, status) => {
+    try {
+      await API.patch(`/orders/${orderId}`, { status });
+      await loadOrders(q ? { q } : {});
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-900 text-white p-6">
+      <div className="max-w-7xl mx-auto space-y-8">
+        <h1 className="text-2xl font-bold">Admin Dashboard</h1>
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Stat label="Products" value={products.length} />
+          <Stat label="Orders" value={orders.length} />
+          <Stat label="Revenue (total)" value={`$${totalRevenue.toFixed(2)}`} />
+          <Stat
+            label="Paid orders"
+            value={
+              orders.filter(
+                (o) => String(o.paymentStatus).toLowerCase() === "paid"
+              ).length
+            }
+          />
+        </div>
+
+        {/* Orders */}
+        <section className="bg-gray-800/40 rounded-lg p-4 space-y-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <h2 className="font-semibold text-lg">Orders</h2>
+            <form
+              onSubmit={handleSearchOrders}
+              className="flex items-center gap-2"
+            >
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search by name/email/mobile/order id"
+                className="bg-gray-900 border border-gray-700 rounded px-3 py-2 w-72"
+              />
+              <button className="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded">
+                Search
+              </button>
+              <button
+                type="button"
+                className="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded"
+                onClick={() => {
+                  setQ("");
+                  loadOrders();
+                }}
+              >
+                Reset
+              </button>
+            </form>
+          </div>
+          {oLoading ? (
+            <p className="text-gray-300">Loading…</p>
+          ) : orders.length === 0 ? (
+            <p className="text-gray-300">No orders</p>
+          ) : (
+            <div className="overflow-auto">
+              <table className="min-w-full text-sm">
+                <thead>
+                  <tr className="text-left text-gray-300">
+                    <th className="p-2">Order</th>
+                    <th className="p-2">Customer</th>
+                    <th className="p-2">Amount</th>
+                    <th className="p-2">When/Address</th>
+                    <th className="p-2">Status</th>
+                    <th className="p-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders.map((o) => (
+                    <OrderRow
+                      key={o._id}
+                      o={o}
+                      onMarkPaid={markPaid}
+                      onStatus={updateStatus}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        {/* Add product */}
+        <section className="bg-gray-800/40 rounded-lg p-4 space-y-3">
+          <h2 className="font-semibold text-lg">Add Product</h2>
+          <form
+            onSubmit={handleAddProduct}
+            className="grid grid-cols-1 md:grid-cols-3 gap-3"
+          >
+            <input
+              value={pName}
+              onChange={(e) => setPName(e.target.value)}
+              placeholder="Name"
+              className="bg-gray-900 border border-gray-700 rounded px-3 py-2"
+              required
+            />
+            <input
+              type="number"
+              value={pPrice}
+              onChange={(e) => setPPrice(e.target.value)}
+              placeholder="Price"
+              className="bg-gray-900 border border-gray-700 rounded px-3 py-2"
+              required
+            />
+            <input
+              type="number"
+              value={pStock}
+              onChange={(e) => setPStock(e.target.value)}
+              placeholder="Stock"
+              className="bg-gray-900 border border-gray-700 rounded px-3 py-2"
+            />
+            <select
+              value={pBrand}
+              onChange={(e) => setPBrand(e.target.value)}
+              className="bg-gray-900 border border-gray-700 rounded px-3 py-2"
+            >
+              <option value="">Select brand (optional)</option>
+              {brands.map((b) => (
+                <option key={b._id} value={b._id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={pCategory}
+              onChange={(e) => setPCategory(e.target.value)}
+              className="bg-gray-900 border border-gray-700 rounded px-3 py-2"
+            >
+              <option value="">Select category (optional)</option>
+              {categories.map((c) => (
+                <option key={c._id} value={c._id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <input
+              value={pImages}
+              onChange={(e) => setPImages(e.target.value)}
+              placeholder="Image URLs (comma separated)"
+              className="bg-gray-900 border border-gray-700 rounded px-3 py-2 md:col-span-2"
+            />
+            <input
+              value={pDesc}
+              onChange={(e) => setPDesc(e.target.value)}
+              placeholder="Description"
+              className="bg-gray-900 border border-gray-700 rounded px-3 py-2 md:col-span-3"
+            />
+            <div className="md:col-span-3">
+              <button className="bg-amber-600 hover:bg-amber-500 px-5 py-2 rounded">
+                Create
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* Products list */}
+        <section className="bg-gray-800/40 rounded-lg p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold text-lg">Products</h2>
+            <button
+              className="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded"
+              onClick={loadProducts}
+              disabled={pLoading}
+            >
+              {pLoading ? "Loading…" : "Refresh"}
+            </button>
+          </div>
+          {products.length === 0 ? (
+            <p className="text-gray-300">No products</p>
+          ) : (
+            <div className="overflow-auto">
+              <table className="min-w-full text-sm">
+                <thead>
+                  <tr className="text-left text-gray-300">
+                    <th className="p-2">Name</th>
+                    <th className="p-2">Price</th>
+                    <th className="p-2">Stock</th>
+                    <th className="p-2">Brand</th>
+                    <th className="p-2">Category</th>
+                    <th className="p-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {products.map((p) => (
+                    <ProductRow
+                      key={p._id}
+                      p={p}
+                      onDelete={handleDeleteProduct}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

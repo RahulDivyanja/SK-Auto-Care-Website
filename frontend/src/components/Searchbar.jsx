@@ -26,7 +26,7 @@ const Searchbar = () => {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search brand (e.g., Toyota, BMW)"
-          className="w-full bg-gray-700 text-white placeholder-gray-400 rounded-full px-4 py-1.5 focus:outline-none focus:ring-2 focus:ring-red-600 pr-11"
+          className="w-full bg-gradient-to-r from-gray-700 to-gray-800 text-white placeholder-gray-400 rounded-full px-4 py-1.5 focus:outline-none focus:ring-2 focus:ring-red-600 pr-11"
         />
         <button
           type="submit"

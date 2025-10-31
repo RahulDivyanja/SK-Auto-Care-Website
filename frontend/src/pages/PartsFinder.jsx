@@ -25,7 +25,7 @@ const PartsFinder = () => {
   const [error, setError] = useState(null);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
-  const limit = 10; // items per page
+  const limit = 12; // items per page
 
   useEffect(() => {
     setPage(1);
@@ -371,16 +371,16 @@ const PartsFinder = () => {
                     No products found. Please adjust your search or filters.
                   </p>
                 ) : (
-                  <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 ">
+                  <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 ">
                     {products.map((product) => (
                       <li
                         key={product._id || product.id}
-                        className="border-b bg-white/5 py-2 px-3 rounded flex flex-col items-start text-center gap-1 hover:shadow-lg hover:bg-gray-600 transition duration-200 cursor-pointer select-none"
+                        className="border-b backdrop-blur-2xl bg-white/5 py-2 px-3 rounded flex flex-col items-start text-center gap-1 hover:shadow-lg hover:bg-gray-600 transition duration-200 cursor-pointer select-none"
                       >
                         <img
                           src={product.images[0]}
                           alt="image"
-                          className="w-full h-auto md:h-40 m-auto rounded-2xl"
+                          className="w-full h-auto md:h-40 m-auto rounded-2xl bg-white/80 backdrop-blur-3xl"
                         />
                         <h3 className="text-lg font-semibold text-white">
                           {product.name}
