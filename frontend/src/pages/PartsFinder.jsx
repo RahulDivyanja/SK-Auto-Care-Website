@@ -31,17 +31,14 @@ const PartsFinder = () => {
     setPage(1);
   }, [brandName, selectedBrand, categoryParam, searchValue]);
 
-  // keep selectedBrand in sync when the route path brand changes
   useEffect(() => {
     if (!brandName) return;
     setSelectedBrand(brandName);
-    // remove redundant brand query param (keep filters only)
     const params = {};
     if (categoryParam) params.category = categoryParam;
     if (searchValue) params.q = searchValue;
     setSearchParams(params, { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brandName]);
+  }, [brandName, categoryParam, searchValue, setSearchParams]);
 
   useEffect(() => {
     const controller = new AbortController();

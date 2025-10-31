@@ -1,7 +1,8 @@
 import React from "react";
-import { FiSearch } from "react-icons/fi";
 import brandData from "../assets/brandsData.js";
 import { useNavigate } from "react-router-dom";
+import Searchbar from "../components/Searchbar";
+
 const Homepage = () => {
   const navigate = useNavigate();
   const handleBrandClick = (brandName) => {
@@ -28,41 +29,20 @@ const Homepage = () => {
                 </p>
 
                 {/* Search / quick find */}
-                <form
-                  className="mt-6 w-full max-w-lg"
-                  role="search"
-                  aria-label="Search parts"
-                >
-                  <label htmlFor="hero-search" className="sr-only">
-                    Search parts
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="hero-search"
-                      type="search"
-                      placeholder="Search parts, brands or part number..."
-                      className="w-full rounded-full bg-gray-800/60 placeholder-gray-400 text-white px-4 py-3 pr-12 focus:outline-none focus:ring-2 focus:ring-red-600"
-                    />
-                    <button
-                      type="submit"
-                      className="absolute right-1 top-1/2 -translate-y-1/2 bg-red-600 hover:bg-red-700 text-white rounded-full p-2.5 shadow"
-                      aria-label="Submit search"
-                    >
-                      <FiSearch />
-                    </button>
-                  </div>
-                </form>
+                <div className="mt-6 w-full max-w-lg">
+                  <Searchbar />
+                </div>
 
                 {/* CTAs */}
                 <div className="mt-6 flex flex-wrap gap-3">
                   <a
-                    href="/brands"
+                    href="/#brands"
                     className="inline-block rounded-full bg-red-600 hover:bg-red-700 px-5 py-3 font-semibold"
                   >
                     Browse Brands
                   </a>
                   <a
-                    href="/contact"
+                    href="/#footer"
                     className="inline-block rounded-full bg-transparent border border-white/20 px-5 py-3 text-white/90 hover:bg-white/5"
                   >
                     Get Support

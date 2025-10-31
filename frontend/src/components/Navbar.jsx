@@ -5,7 +5,7 @@ import logo from "../assets/Logo2.png";
 import { TiShoppingCart, TiThMenu } from "react-icons/ti";
 import { PiPhoneCallDuotone } from "react-icons/pi";
 import { IoIosCloseCircle } from "react-icons/io";
-import { FaFacebook,FaWhatsapp   } from "react-icons/fa";
+import { FaWhatsapp } from "react-icons/fa";
 import { FiSearch } from "react-icons/fi";
 export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,20 +34,23 @@ export const Navbar = () => {
   }, []);
 
   const navClass = ({ isActive }) =>
-    `transition-colors duration-200 ${
+    `transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded ${
       isActive
         ? "text-red-400 font-bold border-b-2 border-red-400"
         : "text-white font-bold hover:text-red-700"
     }`;
+
+  const baseAnchorClass =
+    "text-white font-bold hover:text-red-700 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded";
   const phone = "+94770127459";
 
   return (
     <header
-      className={`fixed bg-gray-950/75  top-0 left-0 w-full z-50  ${
+      className={`fixed bg-gray-950/70 backdrop-blur supports-[backdrop-filter]:backdrop-blur top-0 left-0 w-full z-50 border-b border-white/10 ${
         showHeader ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      <div className="container mx-auto flex items-center justify-between lg:justify-self-end px-4 py-2 ">
+      <div className="container mx-auto flex items-center justify-between px-4 py-2">
         {/* Left: logo + nav (nav placed next to logo) */}
         <div className="flex items-center lg:space-x-60">
           <Link to="/" className="flex items-center">
@@ -58,17 +61,21 @@ export const Navbar = () => {
             />
           </Link>
 
-          <nav className="hidden md:flex items-center space-x-12 text-lg lg:ml-40">
+          <nav
+            className="hidden md:flex items-center space-x-12 text-lg lg:ml-40"
+            role="navigation"
+            aria-label="Primary"
+          >
             <NavLink to="/" end className={navClass}>
               Home
             </NavLink>
-            <a href="/#brands" className="text-white font-bold hover:text-red-700 ">
+            <a href="/#brands" className={baseAnchorClass}>
               Brands
             </a>
-            <a href="#footer" className="text-white font-bold hover:text-red-700">
+            <a href="#footer" className={baseAnchorClass}>
               About Us
             </a>
-            <a href="#footer" className="text-white font-bold hover:text-red-700">
+            <a href="#footer" className={baseAnchorClass}>
               Contact
             </a>
           </nav>
@@ -98,7 +105,7 @@ export const Navbar = () => {
         </div> */}
 
         {/* Right: cart, search (mobile), menu */}
-        <div className="flex  items-center space-x-5 bg-gray-700 px-3 py-2 rounded-3xl ml-2">
+        <div className="flex items-center space-x-5 bg-gray-700/70 px-3 py-2 rounded-3xl ml-2">
           {/* on mobile show search icon */}
           {/* <button
             className="text-white text-2xl hidden"
@@ -109,13 +116,18 @@ export const Navbar = () => {
           </button> */}
           <a
             href={`tel:${phone}`}
-            className="inline-flex items-center bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-full text-sm font-semibold"
+            className="inline-flex items-center bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-full text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             aria-label={`Call us at ${phone}`}
           >
             <span className="hidden sm:flex mr-1">Call Now</span>
             <PiPhoneCallDuotone className="text-white font-bold text-[20px]" />
           </a>
-          <a href="https://wa.me/971547530870" target="_blank" className="text-white font-bold text-[20px]">
+          <a
+            href="https://wa.me/971547530870"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-white font-bold text-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded"
+          >
             <FaWhatsapp />
           </a>
           {showCart && (
@@ -125,9 +137,11 @@ export const Navbar = () => {
           )}
 
           <button
-            className="text-2xl text-gray-800 p-2  sm:hidden"
+            className="text-2xl text-gray-200 p-2 md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
+            aria-controls="mobile-menu"
+            aria-expanded={isOpen}
           >
             {isOpen ? (
               <IoIosCloseCircle className="text-2xl text-white animate-pulse" />
@@ -167,7 +181,12 @@ export const Navbar = () => {
 
       {/* Mobile Dropdown */}
       {isOpen && (
-        <nav className="md:hidden bg-gray-800 border-t shadow-md">
+        <nav
+          id="mobile-menu"
+          className="md:hidden bg-gray-800 border-t shadow-md"
+          role="navigation"
+          aria-label="Mobile Primary"
+        >
           <ul className="flex flex-col items-center py-4 space-y-4 text-white font-medium">
             <li>
               <NavLink
@@ -183,7 +202,7 @@ export const Navbar = () => {
               <a
                 href="/#brands"
                 onClick={() => setIsOpen(false)}
-                className={navClass}
+                className={baseAnchorClass}
               >
                 Brands
               </a>
@@ -192,7 +211,7 @@ export const Navbar = () => {
               <a
                 href="/#footer"
                 onClick={() => setIsOpen(false)}
-                className={navClass}
+                className={baseAnchorClass}
               >
                 About Us
               </a>
@@ -201,7 +220,7 @@ export const Navbar = () => {
               <a
                 href="/#footer"
                 onClick={() => setIsOpen(false)}
-                className={navClass}
+                className={baseAnchorClass}
               >
                 Contact
               </a>
@@ -212,4 +231,3 @@ export const Navbar = () => {
     </header>
   );
 };
-

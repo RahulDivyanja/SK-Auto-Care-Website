@@ -6,12 +6,15 @@ import Footer from "./components/Footer";
 import PartsFinder from "./pages/PartsFinder";
 import Checkout from "./pages/Checkout";
 import PaymentSuccess from "./pages/PaymentSuccess";
-import PaymentCancel from "./pages/PaymentCancel"
+import PaymentCancel from "./pages/PaymentCancel";
 import { Toaster } from "react-hot-toast";
 
 const App = () => {
   const location = useLocation();
-  const hideLayout = !location.pathname.startsWith("/checkout");
+  const hideLayout =
+    !location.pathname.startsWith("/checkout") &&
+    !location.pathname.startsWith("/success") &&
+    !location.pathname.startsWith("/cancel");
   return (
     <div className="min-h-screen flex flex-col">
       <Toaster position="top-right" />
@@ -21,10 +24,10 @@ const App = () => {
           <Route path="/" element={<Homepage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
           <Route path="brands/:brandName" element={<PartsFinder />} />
+          <Route path="parts" element={<PartsFinder />} />
           <Route path="checkout" element={<Checkout />} />
           <Route path="success/" element={<PaymentSuccess />} />
           <Route path="cancel/" element={<PaymentCancel />} />
-
         </Routes>
       </main>
       {hideLayout && <Footer />}
