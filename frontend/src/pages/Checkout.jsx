@@ -12,6 +12,7 @@ const Checkout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [quantity, setQuantity] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [address, setAddress] = useState("");
@@ -34,6 +35,9 @@ const Checkout = () => {
   const handlePayment = async (e) => {
     e.preventDefault();
 
+    // Prevent multiple submissions while redirecting to Stripe
+    if (isSubmitting) return;
+
     if (!stripePromise) {
       console.error(
         "Stripe publishable key is not set. Set VITE_STRIPE_PUBLISHABLE_KEY in your .env"
@@ -43,6 +47,7 @@ const Checkout = () => {
     }
 
     try {
+      setIsSubmitting(true);
       const orderPayload = {
         userName: fullName,
         userEmail: email,
@@ -60,7 +65,7 @@ const Checkout = () => {
       };
       const orderRes = await API.post("/orders/place-order", orderPayload);
       const Order = orderRes.data;
-      
+
       const orderId = Order._id || Order.id || Order.orderId;
       if (orderId) sessionStorage.setItem("lastOrderId", String(orderId));
 
@@ -78,9 +83,11 @@ const Checkout = () => {
 
       console.error("Invalid session response", session);
       toast.error("Unable to start payment. Please try again later.");
+      setIsSubmitting(false);
     } catch (err) {
       console.error("Failed to create checkout session", err);
       toast.error("Unable to start payment. Please try again later.");
+      setIsSubmitting(false);
       return;
     }
   };
@@ -276,9 +283,11 @@ const Checkout = () => {
 
               <button
                 type="submit"
-                className="w-full mt-4 bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 rounded-lg transition"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
+                className="w-full mt-4 bg-amber-500 hover:bg-amber-600 disabled:hover:bg-amber-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-2 rounded-lg transition"
               >
-                Proceed to Payment
+                {isSubmitting ? "Processing…" : "Proceed to Payment"}
               </button>
             </form>
           </div>
