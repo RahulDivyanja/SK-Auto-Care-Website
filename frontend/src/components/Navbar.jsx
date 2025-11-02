@@ -117,7 +117,7 @@ export const Navbar = () => {
           <span className="relative inline-flex rounded-full p-[3px] bg-[conic-gradient(at_50%_50%,#ff1744_0%,#ff9100_20%,#ffd600_40%,#00e5ff_60%,#7c4dff_80%,#ff1744_100%)] animate-gradient-x [background-size:300%_300%] transition-all duration-300 hover:brightness-110 hover:saturate-150 hover:drop-shadow-[0_0_18px_rgba(255,23,68,0.55)] focus-within:drop-shadow-[0_0_22px_rgba(255,145,0,0.55)]">
             <a
               href={`tel:${phone}`}
-              className="inline-flex items-center transition-colors duration-300 ease-in-out backdrop-blur-lg bg-red-600/95 hover:bg-red-700/95 text-white px-3 py-1.5 rounded-full text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              className="inline-flex items-center transition-colors duration-300 ease-in-out backdrop-blur-lg bg-red-600/90 hover:bg-red-700/95 text-white px-3 py-1.5 rounded-full text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               aria-label={`Call us at ${phone}`}
             >
               <span className="hidden sm:flex mr-1">Call Now</span>
