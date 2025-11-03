@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 const PartsFinder = () => {
   const { brandName } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   // URL params - prefer path param first, then query param
   const initialBrand = brandName || searchParams.get("brand") || "";
   const initialCategory = searchParams.get("category") || "";
@@ -106,10 +106,23 @@ const PartsFinder = () => {
   const handleBrandChange = (e) => {
     const b = e.target.value;
     setSelectedBrand(b);
+    // If currently on /brands/:brandName, push a navigation to the new brand path
+    if (brandName) {
+      if (b) {
+        navigate(`/brands/${encodeURIComponent(b)}`);
+      } else {
+        // Switched to All Brands: go to /parts and preserve filters
+        const sp = new URLSearchParams();
+        if (categoryParam) sp.set("category", categoryParam);
+        if (searchValue) sp.set("q", searchValue);
+        navigate({ pathname: "/parts", search: sp.toString() });
+      }
+      return;
+    }
 
+    // On /parts: update query params
     const params = {};
-    // only write brand query param when not on /brands/:brandName
-    if (!brandName && b) params.brand = b;
+    if (b) params.brand = b;
     if (categoryParam) params.category = categoryParam;
     if (searchValue) params.q = searchValue;
     setSearchParams(params);
@@ -257,11 +270,26 @@ const PartsFinder = () => {
                     id="mobile-brand"
                     value={selectedBrand}
                     onChange={(e) => {
-                      setSelectedBrand(e.target.value);
-                      // immediately reflect in URL so effect runs
+                      const val = e.target.value;
+                      setSelectedBrand(val);
+                      // If on /brands/:brandName, navigate to the new brand path (or /parts for All Brands)
+                      if (brandName) {
+                        if (val) {
+                          navigate(`/brands/${encodeURIComponent(val)}`);
+                        } else {
+                          const sp = new URLSearchParams();
+                          if (categoryParam) sp.set("category", categoryParam);
+                          if (searchValue) sp.set("q", searchValue);
+                          navigate({
+                            pathname: "/parts",
+                            search: sp.toString(),
+                          });
+                        }
+                        return;
+                      }
+                      // On /parts, update query params
                       const p = {};
-                      if (!brandName && e.target.value)
-                        p.brand = e.target.value;
+                      if (val) p.brand = val;
                       if (categoryParam) p.category = categoryParam;
                       if (searchValue) p.q = searchValue;
                       setSearchParams(p);
@@ -389,7 +417,10 @@ const PartsFinder = () => {
                           {product.brand.name + " " + product.model}
                         </span>
                         {/* <p className="text-gray-400">{product.description}</p> */}
-                        <span className="text-amber-600"> ${product.price}</span>
+                        <span className="text-amber-600">
+                          {" "}
+                          ${product.price}
+                        </span>
 
                         <button
                           onClick={() => handleBuyNow(product)}
