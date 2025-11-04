@@ -394,7 +394,12 @@ const PartsFinder = () => {
                     Select a brand to view products.
                   </p>
                 ) : loading ? (
-                  <p className="text-gray-300 text-center">Loading...</p>
+                  <div className="fixed inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm z-50">
+                    <div className="h-14 w-14 animate-spin rounded-full border-4 border-t-transparent border-red-500 mb-4"></div>
+                    <p className="text-gray-700 font-medium tracking-wide">
+                      Loading your auto experience...
+                    </p>
+                  </div>
                 ) : products.length === 0 ? (
                   <p className="text-gray-300 text-center">
                     No products found. Please adjust your search or filters.
