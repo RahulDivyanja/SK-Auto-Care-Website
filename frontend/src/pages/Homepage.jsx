@@ -2,6 +2,7 @@ import React from "react";
 import brandData from "../assets/brandsData.js";
 import { useNavigate } from "react-router-dom";
 import Searchbar from "../components/Searchbar";
+import LazyImage from "../components/LazyImage";
 
 const Homepage = () => {
   const navigate = useNavigate();
@@ -142,9 +143,10 @@ const Homepage = () => {
                   key={brand.id}
                   className="bg-gray-900 rounded-lg p-6 text-center shadow transition-shadow hover:bg-gray-700"
                 >
-                  <img
+                  <LazyImage
                     src={brand.image}
                     alt={brand.name}
+                    sizes="(max-width: 1024px) 33vw, 200px"
                     className="mx-auto h-20 w-auto object-contain"
                   />
                   {/* <h3 className="text-xl font-semibold text-white mb-2">{brand.name}</h3>

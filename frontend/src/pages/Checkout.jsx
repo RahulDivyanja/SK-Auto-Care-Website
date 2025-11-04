@@ -7,6 +7,7 @@ import "reactjs-popup/dist/index.css";
 import { TermsContent } from "../components/Terms";
 import { PoliciesContent } from "../components/Policies";
 import API from "../services/api";
+import LazyImage from "../components/LazyImage";
 
 const Checkout = () => {
   const location = useLocation();
@@ -311,6 +312,8 @@ const Checkout = () => {
               <img
                 src={images[imgIndex]}
                 alt={product.name || "product image"}
+                decoding="async"
+                fetchpriority="high"
                 className="w-auto h-40 object-contain bg-white max-h-96 mx-auto"
                 onError={(e) => {
                   e.currentTarget.src = "/placeholder.png";
@@ -351,13 +354,11 @@ const Checkout = () => {
                         : "border-gray-300"
                     }`}
                   >
-                    <img
+                    <LazyImage
                       src={src}
                       alt={`thumb-${idx}`}
+                      sizes="64px"
                       className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.src = "/placeholder.png";
-                      }}
                     />
                   </button>
                 ))}

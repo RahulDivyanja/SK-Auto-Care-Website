@@ -5,6 +5,7 @@ import { FiSearch, FiX } from "react-icons/fi";
 import { useState, useEffect } from "react";
 import API from "../services/api";
 import { useNavigate } from "react-router-dom";
+import LazyImage from "../components/LazyImage";
 
 const PartsFinder = () => {
   const { brandName } = useParams();
@@ -405,9 +406,10 @@ const PartsFinder = () => {
                         key={product._id || product.id}
                         className="border-b backdrop-blur-2xl bg-white/5 py-2 px-3 rounded flex flex-col items-start text-center gap-1 hover:shadow-lg hover:bg-gray-600 transition duration-200 cursor-pointer select-none"
                       >
-                        <img
+                        <LazyImage
                           src={product.images[0]}
-                          alt="image"
+                          alt={product.name || "product image"}
+                          sizes="(max-width: 1024px) 50vw, 25vw"
                           className="w-full h-auto md:h-40 m-auto rounded-2xl bg-white/80 backdrop-blur-3xl"
                         />
                         <h3 className="text-lg font-semibold text-white">
@@ -470,9 +472,10 @@ const PartsFinder = () => {
                     }`}
                     onClick={() => updateFilter(category.name)}
                   >
-                    <img
+                    <LazyImage
                       src={category.image}
                       alt={category.name}
+                      sizes="24px"
                       className="h-6 w-6 object-contain"
                     />
                     <span className="truncate">{category.name}</span>
