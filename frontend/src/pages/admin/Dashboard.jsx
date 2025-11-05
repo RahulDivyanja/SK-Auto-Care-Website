@@ -103,22 +103,39 @@ export default function Dashboard() {
   };
 
   const loadMeta = async () => {
-    // there are endpoints to create brands/categories but not list; reuse products payload population
-    // We'll fetch distinct brands/categories from current products as a simple fallback
+    // Fetch categories directly from Category collection; keep brands derived from products as fallback
     try {
-      const { data } = await API.get("/products", {
-        params: { page: 1, limit: 100 },
-      });
-      const prods = data?.products || [];
-      setProducts(prods);
-      const brandsMap = new Map();
-      const categoriesMap = new Map();
-      prods.forEach((p) => {
-        if (p.brand?._id) brandsMap.set(p.brand._id, p.brand);
-        if (p.category?._id) categoriesMap.set(p.category._id, p.category);
-      });
-      setBrands(Array.from(brandsMap.values()));
-      setCategories(Array.from(categoriesMap.values()));
+      const [catRes, prodRes] = await Promise.allSettled([
+        API.get("/categories", { params: { limit: 100 } }),
+        API.get("/products", { params: { page: 1, limit: 100 } }),
+      ]);
+
+      // Set categories from dedicated endpoint when available
+      if (catRes.status === "fulfilled") {
+        const cats = catRes.value?.data?.categories ?? catRes.value?.data ?? [];
+        setCategories(cats);
+      }
+
+      // Use products response for brands (and as a fallback for categories if needed)
+      if (prodRes.status === "fulfilled") {
+        const prods = prodRes.value?.data?.products || [];
+        setProducts(prods);
+
+        const brandsMap = new Map();
+        prods.forEach((p) => {
+          if (p.brand?._id) brandsMap.set(p.brand._id, p.brand);
+        });
+        setBrands(Array.from(brandsMap.values()));
+
+        // If categories endpoint failed, derive unique categories from products as a fallback
+        if (catRes.status !== "fulfilled") {
+          const categoriesMap = new Map();
+          prods.forEach((p) => {
+            if (p.category?._id) categoriesMap.set(p.category._id, p.category);
+          });
+          setCategories(Array.from(categoriesMap.values()));
+        }
+      }
     } catch (e) {
       console.error(e);
     }
@@ -335,13 +352,14 @@ export default function Dashboard() {
               onChange={(e) => setPCategory(e.target.value)}
               className="bg-gray-900 border border-gray-700 rounded px-3 py-2"
             >
-              <option value="">Select category (optional)</option>
+              <option value="">Select category</option>
               {categories.map((c) => (
                 <option key={c._id} value={c._id}>
                   {c.name}
                 </option>
               ))}
             </select>
+            {/* This should be convert to cloudianary image uploader */}
             <input
               value={pImages}
               onChange={(e) => setPImages(e.target.value)}
