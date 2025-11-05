@@ -134,6 +134,7 @@ const getCategories = async () => {
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
+};
 
 // Get products by brand with optional search and category filter
 export const getFilteredProducts = async (req, res) => {
