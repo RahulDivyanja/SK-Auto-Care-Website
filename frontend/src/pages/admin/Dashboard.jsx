@@ -103,10 +103,10 @@ export default function Dashboard() {
   };
 
   const loadMeta = async () => {
-    // Fetch categories directly from Category collection; keep brands derived from products as fallback
+    // Fetch categories directly from Category collection; keep bralnds derived from products as fallback
     try {
       const [catRes, prodRes] = await Promise.allSettled([
-        API.get("/categories", { params: { limit: 100 } }),
+        API.get("/categories", { params: { page: 1, limit: 1000 } }),
         API.get("/products", { params: { page: 1, limit: 100 } }),
       ]);
 

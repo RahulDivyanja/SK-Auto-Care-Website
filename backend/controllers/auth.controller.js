@@ -125,12 +125,22 @@ export const addProduct = async (req, res) => {
   }
 };
 
-// Get categories
-const getCategories = async () => {
+// Get categories (list)
+export const getCategories = async (req, res) => {
   try {
-    const categories = await Category.find().exec();
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.max(parseInt(req.query.limit, 10) || 1000, 1);
+    const skip = (page - 1) * limit;
 
-    return res.status(200).json({ categories });
+    const total = await Category.countDocuments();
+    const categories = await Category.find()
+      .sort({ name: 1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
+
+    const pages = Math.ceil(total / limit) || 1;
+    return res.status(200).json({ categories, total, page, pages });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
