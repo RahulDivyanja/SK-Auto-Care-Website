@@ -128,23 +128,16 @@ export const addProduct = async (req, res) => {
 // Get categories (list)
 export const getCategories = async (req, res) => {
   try {
-    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
-    const limit = Math.max(parseInt(req.query.limit, 10) || 1000, 1);
-    const skip = (page - 1) * limit;
-
-    const total = await Category.countDocuments();
-    const categories = await Category.find()
-      .sort({ name: 1 })
-      .skip(skip)
-      .limit(limit)
-      .lean();
-
-    const pages = Math.ceil(total / limit) || 1;
-    return res.status(200).json({ categories, total, page, pages });
+    const categories = await Category.find().sort({ name: 1 }).lean();
+    return res.status(200).json({
+      categories,
+      total: categories.length,
+    });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
 };
+
 
 // Get products by brand with optional search and category filter
 export const getFilteredProducts = async (req, res) => {
