@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
 import API from "../../services/api";
 
 const Stat = ({ label, value }) => (
@@ -102,46 +102,44 @@ export default function Dashboard() {
     }
   };
 
-  const loadMeta = async () => {
-    // Fetch categories directly from Category collection; keep bralnds derived from products as fallback
+  const loadMeta = useCallback(async () => {
     try {
-      const [catRes, prodRes] = await Promise.allSettled([
-        API.get("/categories", { params: { page: 1, limit: 1000 } }),
-        API.get("/products", { params: { page: 1, limit: 100 } }),
+      // Fetch categories and brands directly
+      const [catRes, brandRes] = await Promise.allSettled([
+        API.get("/categories"),
+        API.get("/brands"),
       ]);
 
-      // Set categories from dedicated endpoint when available
       if (catRes.status === "fulfilled") {
         const cats = catRes.value?.data?.categories ?? catRes.value?.data ?? [];
         setCategories(cats);
+      } else {
+        setCategories([]); // or keep previous
       }
 
-      // Use products response for brands (and as a fallback for categories if needed)
-      if (prodRes.status === "fulfilled") {
-        const prods = prodRes.value?.data?.products || [];
-        setProducts(prods);
-
-        const brandsMap = new Map();
-        prods.forEach((p) => {
-          if (p.brand?._id) brandsMap.set(p.brand._id, p.brand);
+      if (brandRes.status === "fulfilled") {
+        const b = brandRes.value?.data?.brands || [];
+        setBrands(b);
+      } else {
+   
+        const { data } = await API.get("/products", {
+          params: { page: 1, limit: 100 },
         });
-        setBrands(Array.from(brandsMap.values()));
+        const fetched = data?.products || [];
 
-        // If categories endpoint failed, derive unique categories from products as a fallback
-        if (catRes.status !== "fulfilled") {
-          const categoriesMap = new Map();
-          prods.forEach((p) => {
-            if (p.category?._id) categoriesMap.set(p.category._id, p.category);
-          });
-          setCategories(Array.from(categoriesMap.values()));
-        }
+        setProducts((prev) => (prev.length ? prev : fetched));
+        const map = new Map();
+        fetched.forEach((p) => {
+          if (p.brand?._id) map.set(p.brand._id, p.brand);
+        });
+        setBrands(Array.from(map.values()));
       }
     } catch (e) {
       console.error(e);
     }
-  };
+  }, []);
 
-  const loadOrders = async (query = {}) => {
+  const loadOrders = useCallback(async (query = {}) => {
     setOLoading(true);
     try {
       const { data } = await API.get("/orders", {
@@ -153,12 +151,12 @@ export default function Dashboard() {
     } finally {
       setOLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadMeta();
     loadOrders();
-  }, []);
+  }, [loadMeta, loadOrders]);
 
   const handleAddProduct = async (e) => {
     e.preventDefault();
@@ -340,7 +338,7 @@ export default function Dashboard() {
               onChange={(e) => setPBrand(e.target.value)}
               className="bg-gray-900 border border-gray-700 rounded px-3 py-2"
             >
-              <option value="">Select brand (optional)</option>
+              <option value="">Select brand</option>
               {brands.map((b) => (
                 <option key={b._id} value={b._id}>
                   {b.name}

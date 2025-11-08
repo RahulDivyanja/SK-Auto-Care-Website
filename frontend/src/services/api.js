@@ -1,7 +1,9 @@
 import axios from "axios";
-
 const API = axios.create({
-  baseURL: "https://sk-auto-care-website.onrender.com/api",
+  baseURL:
+     import.meta.env.MODE === "production"
+      ? import.meta.env.VITE_API_URL
+      : "http://localhost:3000/api",
   headers: {
     "Content-Type": "application/json",
   },

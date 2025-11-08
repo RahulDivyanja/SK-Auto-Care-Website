@@ -1,4 +1,3 @@
-// Minimal Express server for SK Auto Care backend
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
@@ -12,7 +11,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
 app.use(cors({
-  origin: process.env.FRONTEND_URL,
+  origin: [process.env.FRONTEND_URL, "http://localhost:5173"],
   methods: ["GET", "POST", "PUT", "DELETE","PATCH"],
   credentials: true,
 }));

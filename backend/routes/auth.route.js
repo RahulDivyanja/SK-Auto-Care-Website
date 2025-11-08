@@ -12,6 +12,7 @@ import {
   listOrders,
   deleteProduct,
   getCategories,
+  getBrands,
 } from "../controllers/auth.controller.js";
 const router = express.Router();
 
@@ -21,6 +22,7 @@ router.post("/brands", addBrand);
 router.post("/categories", addCategory);
 router.post("/categories/multiple", addMultipleCategories);
 router.get("/categories", getCategories);
+router.get("/brands", getBrands);
 router.post("/product", addProduct);
 router.delete("/product/:id", deleteProduct);
 router.post("/payments/create-checkout-session", stripePayment);
