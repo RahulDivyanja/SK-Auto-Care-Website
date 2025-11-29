@@ -1,6 +1,15 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import API from "../../services/api";
 
+// normalize values we expect to be arrays coming from APIs
+const toArray = (v) => {
+  if (Array.isArray(v)) return v;
+  if (v == null) return [];
+  // if API returns an object keyed by id, convert to values
+  if (typeof v === "object") return Object.values(v);
+  return [];
+};
+
 const Stat = ({ label, value }) => (
   <div className="bg-gray-800/60 rounded-lg p-4">
     <div className="text-sm text-gray-300">{label}</div>
@@ -94,7 +103,7 @@ export default function Dashboard() {
       const { data } = await API.get("/products", {
         params: { page: 1, limit: 100 },
       });
-      setProducts(data?.products || []);
+      setProducts(toArray(data?.products ?? data));
     } catch (e) {
       console.error(e);
     } finally {
@@ -112,20 +121,20 @@ export default function Dashboard() {
 
       if (catRes.status === "fulfilled") {
         const cats = catRes.value?.data?.categories ?? catRes.value?.data ?? [];
-        setCategories(cats);
+        setCategories(toArray(cats));
       } else {
-        setCategories([]); // or keep previous
+        setCategories([]); 
       }
 
       if (brandRes.status === "fulfilled") {
-        const b = brandRes.value?.data?.brands || [];
-        setBrands(b);
+        const b = brandRes.value?.data?.brands ?? brandRes.value?.data ?? [];
+        setBrands(toArray(b));
       } else {
    
         const { data } = await API.get("/products", {
           params: { page: 1, limit: 100 },
         });
-        const fetched = data?.products || [];
+        const fetched = toArray(data?.products ?? data);
 
         setProducts((prev) => (prev.length ? prev : fetched));
         const map = new Map();
@@ -145,7 +154,7 @@ export default function Dashboard() {
       const { data } = await API.get("/orders", {
         params: { limit: 100, ...query },
       });
-      setOrders(data?.orders || []);
+      setOrders(toArray(data?.orders ?? data));
     } catch (e) {
       console.error(e);
     } finally {
