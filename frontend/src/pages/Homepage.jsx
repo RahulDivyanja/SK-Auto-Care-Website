@@ -7,7 +7,8 @@ import LazyImage from "../components/LazyImage";
 const Homepage = () => {
   const navigate = useNavigate();
   const handleBrandClick = (brandName) => {
-    navigate(`/brands/${brandName.toLowerCase()}`);
+     navigate(`/brands/${encodeURIComponent(brandName.toLowerCase())}`);
+     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   };
   return (
     <>
