@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import API from "../../services/api";
+import CloudinaryUploader from "../../components/CloudinaryUploader";
 
 // normalize values we expect to be arrays coming from APIs
 const toArray = (v) => {
@@ -78,8 +79,9 @@ export default function Dashboard() {
   const [pStock, setPStock] = useState("");
   const [pBrand, setPBrand] = useState("");
   const [pCategory, setPCategory] = useState("");
-  const [pImages, setPImages] = useState("");
+
   const [pDesc, setPDesc] = useState("");
+  const [images, setImages] = useState([]);
 
   // meta
   const [brands, setBrands] = useState([]);
@@ -178,10 +180,7 @@ export default function Dashboard() {
       brand: pBrand || undefined,
       category: pCategory || undefined,
       description: pDesc || undefined,
-      images: pImages
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
+      images: images,
     };
     try {
       await API.post("/product", payload);
@@ -190,7 +189,7 @@ export default function Dashboard() {
       setPStock("");
       setPBrand("");
       setPCategory("");
-      setPImages("");
+      setImages([]);
       setPDesc("");
       await loadProducts();
     } catch (e) {
@@ -367,23 +366,30 @@ export default function Dashboard() {
               ))}
             </select>
             {/* This should be convert to cloudianary image uploader */}
-            <input
+            {/* <input
               value={pImages}
               onChange={(e) => setPImages(e.target.value)}
               placeholder="Image URLs (comma separated)"
               className="bg-gray-900 border border-gray-700 rounded px-3 py-2 md:col-span-2"
-            />
+            /> */}
+            
             <input
               value={pDesc}
               onChange={(e) => setPDesc(e.target.value)}
               placeholder="Description"
               className="bg-gray-900 border border-gray-700 rounded px-3 py-2 md:col-span-3"
             />
+            <CloudinaryUploader
+              images={images}
+              onUploadComplete={setImages}
+              className="bg-white hover:bg-gray-100 rounded px-3 py-2 md:col-span-2"
+            />
             <div className="md:col-span-3">
               <button className="bg-amber-600 hover:bg-amber-500 px-5 py-2 rounded">
                 Create
               </button>
             </div>
+
           </form>
         </section>
 
