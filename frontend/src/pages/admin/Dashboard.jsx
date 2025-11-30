@@ -91,6 +91,8 @@ export default function Dashboard() {
   const [orders, setOrders] = useState([]);
   const [oLoading, setOLoading] = useState(false);
   const [q, setQ] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+
 
   // stats
   const totalRevenue = useMemo(
@@ -255,30 +257,61 @@ export default function Dashboard() {
         <section className="bg-gray-800/40 rounded-lg p-4 space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <h2 className="font-semibold text-lg">Orders</h2>
-            <form
-              onSubmit={handleSearchOrders}
-              className="flex items-center gap-2"
-            >
-              <input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Search by name/email/mobile/order id"
-                className="bg-gray-900 border border-gray-700 rounded px-3 py-2 w-72"
-              />
-              <button className="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded">
-                Search
-              </button>
+            <div className="flex items-center gap-2 w-full md:w-auto">
+              {/* Mobile: icon toggle */}
               <button
                 type="button"
-                className="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded"
-                onClick={() => {
-                  setQ("");
-                  loadOrders();
-                }}
+                onClick={() => setSearchOpen((s) => !s)}
+                className="md:hidden bg-gray-700 hover:bg-gray-600 p-2 rounded text-white"
+                aria-expanded={searchOpen}
+                aria-label="Toggle search"
               >
-                Reset
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l3.817 3.817a1 1 0 01-1.414 1.414l-3.817-3.817A6 6 0 012 8z" clipRule="evenodd" />
+                </svg>
               </button>
-            </form>
+
+              {/* Mobile collapsible search */}
+              {searchOpen && (
+                <form
+                  onSubmit={(e) => {
+                    handleSearchOrders(e);
+                    setSearchOpen(false);
+                  }}
+                  className="md:hidden flex items-center gap-2 w-full"
+                >
+                  <input
+                    autoFocus
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    placeholder="Search name/email/mobile/order id"
+                    className="flex-1 bg-gray-900 border border-gray-700 rounded px-3 py-2 w-10"
+                  />
+                  <button className="bg-amber-600 px-3 py-2 rounded text-sm">Go</button>
+                </form>
+              )}
+
+              {/* Desktop / tablet search */}
+              <form onSubmit={handleSearchOrders} className="hidden md:flex items-center gap-2">
+                <input
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="Search by name/email/mobile/order id"
+                  className="bg-gray-900 border border-gray-700 rounded px-3 py-2 w-64"
+                />
+                <button className="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded">Search</button>
+                <button
+                  type="button"
+                  className="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded"
+                  onClick={() => {
+                    setQ("");
+                    loadOrders();
+                  }}
+                >
+                  Reset
+                </button>
+              </form>
+            </div>
           </div>
           {oLoading ? (
             <p className="text-gray-300">Loading…</p>

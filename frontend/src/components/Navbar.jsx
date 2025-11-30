@@ -41,8 +41,8 @@ export const Navbar = () => {
     }`;
 
   const baseAnchorClass =
-    "text-white font-bold hover:text-red-700 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded";
-  const phone = "+94770127459";
+    "text-white font-bold hover:text-red-700 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded ";
+  const phone = "+971547530870";
 
   return (
     <header
@@ -50,19 +50,19 @@ export const Navbar = () => {
         showHeader ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      <div className="container mx-auto flex items-center justify-between px-4 py-2">
+      <div className="container mx-auto flex items-center justify-between px-4 py-2 lg:px-10">
         {/* Left: logo + nav (nav placed next to logo) */}
-        <div className="flex items-center lg:space-x-60">
+        <div className="flex items-center md:space-x-8 lg:space-x-60">
           <Link to="/" className="flex items-center">
             <img
               src={logo}
               alt="SK Auto Care"
-              className="h-8 m-auto md:px-10 lg:h-12  w-auto object-contain"
+              className="h-8 md:h-10 lg:h-12 px-0 md:px-4 w-auto object-contain"
             />
           </Link>
 
           <nav
-            className="hidden md:flex items-center space-x-12 text-lg lg:ml-40"
+            className="hidden md:flex items-center space-x-6 md:space-x-8 lg:space-x-12 text-base lg:text-lg md:ml-6 lg:ml-40"
             role="navigation"
             aria-label="Primary"
           >
@@ -105,7 +105,7 @@ export const Navbar = () => {
         </div> */}
 
         {/* Right: cart, search (mobile), menu */}
-        <div className="flex items-center space-x-5 bg-gray-700/70 px-3 py-2 rounded-3xl ml-2">
+        <div className="flex items-center space-x-4 md:space-x-6 bg-gray-700/70 px-2 py-1 md:px-3 md:py-2 rounded-3xl ml-2">
           {/* on mobile show search icon */}
           {/* <button
             className="text-white text-2xl hidden"
@@ -121,14 +121,14 @@ export const Navbar = () => {
               aria-label={`Call us at ${phone}`}
             >
               <span className="hidden sm:flex mr-1">Call Now</span>
-              <PiPhoneCallDuotone className="text-white font-bold text-[20px]" />
+              <PiPhoneCallDuotone className="text-white font-bold text-[18px] md:text-[20px]" />
             </a>
           </span>
           <a
             href="https://wa.me/971547530870"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-white font-bold text-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded"
+            className="text-white font-bold text-[18px] md:text-[24px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded"
           >
             <FaWhatsapp />
           </a>

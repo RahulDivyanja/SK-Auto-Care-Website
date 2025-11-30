@@ -19,24 +19,24 @@ const Homepage = () => {
           className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-700 text-white min-h-[100vh]"
         >
           <div className="container mx-auto px-6 py-20 md:py-28">
-            <div className="grid gap-8 md:grid-cols-2 md:items-center">
+            <div className="grid gap-8 md:grid-cols-2 md:items-center lg:m-10">
               {/* Left: headline + search + CTAs */}
               <div>
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
+                <h1 className="text-2xl md:text-4xl lg:text-4xl font-extrabold leading-tight">
                   Premium Auto Parts & Service for Your Vehicle
                 </h1>
-                <p className="mt-4 text-gray-300 max-w-xl">
+                <p className="mt-6 text-gray-300 max-w-xl lg:text-2xl">
                   Fast delivery, trusted brands and expert support. Find parts
                   by model, brand or part number or contact our team for help.
                 </p>
 
                 {/* Search / quick find */}
-                <div className="mt-6 w-full max-w-lg">
+                <div className="mt-8 w-full max-w-lg">
                   <Searchbar />
                 </div>
 
                 {/* CTAs */}
-                <div className="mt-6 flex flex-wrap gap-3">
+                <div className="mt-8 flex flex-wrap gap-3">
                   <a
                     href="/#brands"
                     className="inline-block rounded-full bg-red-600 hover:bg-red-700 px-5 py-3 font-semibold"
@@ -51,7 +51,7 @@ const Homepage = () => {
                   </a>
                 </div>
 
-                <ul className="mt-6 flex flex-wrap gap-6 text-sm text-gray-300">
+                <ul className="mt-6 flex flex-wrap gap-6 lg:text-[18px] text-gray-300">
                   <li>Free shipping over $99</li>
                   <li>30-day returns</li>
                   <li>Verified OEM & aftermarket parts</li>
@@ -132,7 +132,7 @@ const Homepage = () => {
             </div>
           </div>
         </section>
-        <section id="brands" className="bg-gray-950 pb-10">
+        <section id="brands" className="bg-gray-950 pb-10 lg:p-10">
           <div className="container mx-auto px-4 py-12">
             <h2 className="text-3xl font-bold mb-6 text-white">
               Top Brands We Support
@@ -164,7 +164,7 @@ const Homepage = () => {
           </div>
         </section>
 
-        <section id="about" className="bg-gray-950 pb-16">
+        <section id="about" className="bg-gray-950 pb-16 lg:p-10">
           <div className="container mx-auto px-6 py-16">
             <div className="grid gap-10 md:grid-cols-2 md:items-center">
               {/* Left: text */}
