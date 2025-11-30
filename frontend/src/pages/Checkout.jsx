@@ -390,9 +390,9 @@ const Checkout = () => {
                 <strong>Category:</strong>{" "}
                 {product.category?.name ?? product.category ?? "—"}
               </p>
-              <p className="text-sm text-gray-600">
+              {/* <p className="text-sm text-gray-600">
                 <strong>SKU:</strong> {product.code ?? product.sku ?? "—"}
-              </p>
+              </p> */}
               <p className="text-sm text-gray-600">
                 <strong>Stock:</strong>{" "}
                 {product.stock != null ? product.stock : "—"}

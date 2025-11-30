@@ -79,6 +79,7 @@ export default function Dashboard() {
   const [pStock, setPStock] = useState("");
   const [pBrand, setPBrand] = useState("");
   const [pCategory, setPCategory] = useState("");
+  const [pModel, setPModel] = useState("");
 
   const [pDesc, setPDesc] = useState("");
   const [images, setImages] = useState([]);
@@ -92,7 +93,6 @@ export default function Dashboard() {
   const [oLoading, setOLoading] = useState(false);
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-
 
   // stats
   const totalRevenue = useMemo(
@@ -127,14 +127,13 @@ export default function Dashboard() {
         const cats = catRes.value?.data?.categories ?? catRes.value?.data ?? [];
         setCategories(toArray(cats));
       } else {
-        setCategories([]); 
+        setCategories([]);
       }
 
       if (brandRes.status === "fulfilled") {
         const b = brandRes.value?.data?.brands ?? brandRes.value?.data ?? [];
         setBrands(toArray(b));
       } else {
-   
         const { data } = await API.get("/products", {
           params: { page: 1, limit: 100 },
         });
@@ -180,6 +179,7 @@ export default function Dashboard() {
       price: Number(pPrice),
       stock: Number(pStock || 0),
       brand: pBrand || undefined,
+      model: pModel || undefined,
       category: pCategory || undefined,
       description: pDesc || undefined,
       images: images,
@@ -190,6 +190,7 @@ export default function Dashboard() {
       setPPrice("");
       setPStock("");
       setPBrand("");
+      setPModel("");
       setPCategory("");
       setImages([]);
       setPDesc("");
@@ -266,8 +267,17 @@ export default function Dashboard() {
                 aria-expanded={searchOpen}
                 aria-label="Toggle search"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l3.817 3.817a1 1 0 01-1.414 1.414l-3.817-3.817A6 6 0 012 8z" clipRule="evenodd" />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l3.817 3.817a1 1 0 01-1.414 1.414l-3.817-3.817A6 6 0 012 8z"
+                    clipRule="evenodd"
+                  />
                 </svg>
               </button>
 
@@ -287,19 +297,26 @@ export default function Dashboard() {
                     placeholder="Search name/email/mobile/order id"
                     className="flex-1 bg-gray-900 border border-gray-700 rounded px-3 py-2 w-10"
                   />
-                  <button className="bg-amber-600 px-3 py-2 rounded text-sm">Go</button>
+                  <button className="bg-amber-600 px-3 py-2 rounded text-sm">
+                    Go
+                  </button>
                 </form>
               )}
 
               {/* Desktop / tablet search */}
-              <form onSubmit={handleSearchOrders} className="hidden md:flex items-center gap-2">
+              <form
+                onSubmit={handleSearchOrders}
+                className="hidden md:flex items-center gap-2"
+              >
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Search by name/email/mobile/order id"
                   className="bg-gray-900 border border-gray-700 rounded px-3 py-2 w-64"
                 />
-                <button className="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded">Search</button>
+                <button className="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded">
+                  Search
+                </button>
                 <button
                   type="button"
                   className="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded"
@@ -386,6 +403,7 @@ export default function Dashboard() {
                 </option>
               ))}
             </select>
+
             <select
               value={pCategory}
               onChange={(e) => setPCategory(e.target.value)}
@@ -405,7 +423,12 @@ export default function Dashboard() {
               placeholder="Image URLs (comma separated)"
               className="bg-gray-900 border border-gray-700 rounded px-3 py-2 md:col-span-2"
             /> */}
-            
+            <input
+              value={pModel}
+              onChange={(e) => setPModel(e.target.value)}
+              placeholder="Model"
+              className="bg-gray-900 border border-gray-700 rounded px-3 py-2"
+            />
             <input
               value={pDesc}
               onChange={(e) => setPDesc(e.target.value)}
@@ -422,7 +445,6 @@ export default function Dashboard() {
                 Create
               </button>
             </div>
-
           </form>
         </section>
 
