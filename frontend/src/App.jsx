@@ -9,6 +9,8 @@ import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentCancel from "./pages/PaymentCancel";
 import { Toaster } from "react-hot-toast";
 import Dashboard from "./pages/admin/Dashboard";
+import Login from "./pages/admin/Login";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 const App = () => {
   const location = useLocation();
@@ -30,7 +32,16 @@ const App = () => {
           <Route path="checkout" element={<Checkout />} />
           <Route path="success/" element={<PaymentSuccess />} />
           <Route path="cancel/" element={<PaymentCancel />} />
-          <Route path="admin" element={<Dashboard />} />
+          <Route
+            path="admin"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="login" element={<Login />} />
         </Routes>
       </main>
       {hideLayout && <Footer />}

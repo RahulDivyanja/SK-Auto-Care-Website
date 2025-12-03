@@ -416,13 +416,6 @@ export default function Dashboard() {
                 </option>
               ))}
             </select>
-            {/* This should be convert to cloudianary image uploader */}
-            {/* <input
-              value={pImages}
-              onChange={(e) => setPImages(e.target.value)}
-              placeholder="Image URLs (comma separated)"
-              className="bg-gray-900 border border-gray-700 rounded px-3 py-2 md:col-span-2"
-            /> */}
             <input
               value={pModel}
               onChange={(e) => setPModel(e.target.value)}

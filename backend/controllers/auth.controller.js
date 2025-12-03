@@ -4,6 +4,7 @@ import Category from "../models/category.model.js";
 import Order from "../models/order.model.js";
 import Stripe from "stripe";
 import dotenv from "dotenv";
+import jwt from "jsonwebtoken";
 
 dotenv.config();
 
@@ -415,3 +416,25 @@ export const deleteProduct = async (req, res) => {
     return res.status(500).json({ error: "Failed to delete product" });
   }
 };
+
+// Login function to generate JWT token
+export const Login = async (req,res) => {
+  const { username, password } = req.body;
+
+  if(username !== process.env.ADMIN_USERNAME || password !== process.env.ADMIN_PASSWORD) {
+    return res.status(401).json({ message: "Invalid credentials" });
+  }
+
+  // include admin role flag in token payload
+  const token = jwt.sign({ username, role: 'admin', isAdmin: true }, process.env.JWT_SECRET, { expiresIn: '1h' });
+
+  // set cookie name `access_token` to be consistent and only secure in production
+  res.cookie("access_token", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: "strict",
+    maxAge: 3600000, // 1 hour
+  });
+
+  res.json({ message: "Login successful", token });
+}

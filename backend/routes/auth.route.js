@@ -1,4 +1,5 @@
 import express from "express";
+
 import {
   getFilteredProducts,
   addBrand,
@@ -13,22 +14,27 @@ import {
   deleteProduct,
   getCategories,
   getBrands,
+  Login,
 } from "../controllers/auth.controller.js";
+import { verifyAdmin,verifyToken } from "../middleware/verifyToken.js";
 const router = express.Router();
 
 router.get("/brands/:brandName", getFilteredProducts);
 router.get("/products", getFilteredProducts);
-router.post("/brands", addBrand);
-router.post("/categories", addCategory);
-router.post("/categories/multiple", addMultipleCategories);
+router.post("/brands", verifyAdmin, addBrand);
+router.post("/categories", verifyAdmin, addCategory);
+router.post("/categories/multiple", verifyAdmin, addMultipleCategories);
 router.get("/categories", getCategories);
 router.get("/brands", getBrands);
-router.post("/product", addProduct);
-router.delete("/product/:id", deleteProduct);
+router.post("/product", verifyAdmin, addProduct);
+router.delete("/product/:id", verifyAdmin, deleteProduct);
 router.post("/payments/create-checkout-session", stripePayment);
 router.get("/payments/verify", verifyStripeSession);
 router.post("/orders/place-order", createOrder);
-router.get("/orders", listOrders);
-router.patch("/orders/:orderId", updateOrder);
-
+router.get("/orders", verifyAdmin, listOrders);
+router.patch("/orders/:orderId", verifyAdmin, updateOrder);
+router.get("/check", verifyToken, (req, res) => {
+  res.status(200).json({ message: "Token is valid", admin: req.admin });
+});
+router.post("/login", Login);
 export default router;
