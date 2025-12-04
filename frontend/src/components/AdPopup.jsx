@@ -27,7 +27,7 @@ export default function AdPopup() {
         // ignore
         console.error('AdPopup error', err);
       }
-    }, 5000);
+    }, 1000);
 
     return () => {
       mounted = false;
@@ -39,7 +39,7 @@ export default function AdPopup() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 md:mx-0 overflow-hidden">
+      <div className="bg-white rounded-lg shadow-xl max-w-md md:max-w-lg w-full mx-4 md:mx-0 overflow-hidden">
         <div className="flex justify-end p-2">
           <button
             onClick={() => setOpen(false)}
