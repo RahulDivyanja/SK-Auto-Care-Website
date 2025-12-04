@@ -83,6 +83,16 @@ export default function Dashboard() {
 
   const [pDesc, setPDesc] = useState("");
   const [images, setImages] = useState([]);
+  // ads (admin)
+  const [adTitle, setAdTitle] = useState("");
+  const [adLink, setAdLink] = useState("");
+  const [adFile, setAdFile] = useState(null);
+  const [adActive, setAdActive] = useState(true);
+  const [adStart, setAdStart] = useState("");
+  const [adEnd, setAdEnd] = useState("");
+  const [adLoading, setAdLoading] = useState(false);
+  const [adMessage, setAdMessage] = useState("");
+  const [adPreview, setAdPreview] = useState(null);
 
   // meta
   const [brands, setBrands] = useState([]);
@@ -170,6 +180,13 @@ export default function Dashboard() {
     loadOrders();
   }, [loadMeta, loadOrders]);
 
+  // cleanup preview object URL on unmount
+  useEffect(() => {
+    return () => {
+      if (adPreview) URL.revokeObjectURL(adPreview);
+    };
+  }, [adPreview]);
+
   const handleAddProduct = async (e) => {
     e.preventDefault();
     if (!pName || !pPrice) return;
@@ -197,6 +214,53 @@ export default function Dashboard() {
       await loadProducts();
     } catch (e) {
       console.error(e);
+    }
+  };
+
+  const handleUploadAd = async (e) => {
+    e.preventDefault();
+    if (!adFile) {
+      setAdMessage("Please choose an image file for the ad.");
+      return;
+    }
+    // Debug: ensure adFile is a File
+    console.log("handleUploadAd - adFile:", adFile, "isFile?", adFile instanceof File);
+    setAdLoading(true);
+    setAdMessage("");
+    try {
+      const fd = new FormData();
+      // backend expects field name 'adImage'
+      fd.append("adImage", adFile);
+      fd.append("title", adTitle);
+      fd.append("link", adLink);
+      fd.append("active", String(adActive));
+      if (adStart) fd.append("startDate", adStart);
+      if (adEnd) fd.append("endDate", adEnd);
+      // prevent any global transformRequest from serializing FormData
+      await API.post("/ads", fd, {
+        withCredentials: true,
+      });
+      await API.post("/ads", fd, {
+        withCredentials: true,
+      });
+
+      setAdMessage("Ad uploaded successfully.");
+      // reset form
+      setAdTitle("");
+      setAdLink("");
+      setAdFile(null);
+      if (adPreview) {
+        URL.revokeObjectURL(adPreview);
+        setAdPreview(null);
+      }
+      setAdActive(true);
+      setAdStart("");
+      setAdEnd("");
+    } catch (err) {
+      console.error(err);
+      setAdMessage(err.response?.data?.message || "Upload failed");
+    } finally {
+      setAdLoading(false);
     }
   };
 
@@ -233,6 +297,25 @@ export default function Dashboard() {
       console.error(e);
     }
   };
+
+  // const handleUpload = async (e)=>{
+  //   e.preventDefault();
+  //   if(!file) return alert("Please select a file to upload.");
+  //   const formData = new FormData();
+  //   formData.append("image", file);
+  //   formData.append("title",title);
+  //   formData.append("link",link);
+  //   try {
+  //     await API.post("/ads", formData, {
+  //       headers: {
+  //         "Content-Type": "multipart/form-data",
+  //       },
+  //     });
+
+  //   } catch (e) {
+  //     console.error(e);
+  //   }
+  // }
 
   return (
     <div className="min-h-screen bg-gray-900 text-white p-6">
@@ -437,6 +520,118 @@ export default function Dashboard() {
               <button className="bg-amber-600 hover:bg-amber-500 px-5 py-2 rounded">
                 Create
               </button>
+            </div>
+          </form>
+        </section>
+
+        {/* Advertisement upload */}
+        <section className="bg-gray-800/40 rounded-lg p-4 space-y-3">
+          <h2 className="font-semibold text-lg">Create Advertisement</h2>
+          <form
+            onSubmit={handleUploadAd}
+            className="grid grid-cols-1 md:grid-cols-3 gap-3"
+          >
+            <input
+              value={adTitle}
+              onChange={(e) => setAdTitle(e.target.value)}
+              placeholder="Ad title"
+              className="bg-gray-900 border border-gray-700 rounded px-3 py-2"
+            />
+            <input
+              value={adLink}
+              onChange={(e) => setAdLink(e.target.value)}
+              placeholder="Target URL (optional)"
+              className="bg-gray-900 border border-gray-700 rounded px-3 py-2"
+            />
+            <div className="flex items-center gap-2">
+              <label className="text-sm text-gray-300 mr-2">Active</label>
+              <input
+                type="checkbox"
+                checked={adActive}
+                onChange={(e) => setAdActive(e.target.checked)}
+                className="h-4 w-4"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm text-gray-300 mb-1">
+                Start date
+              </label>
+              <input
+                type="date"
+                value={adStart}
+                onChange={(e) => setAdStart(e.target.value)}
+                className="bg-gray-900 border border-gray-700 rounded px-3 py-2 w-full"
+              />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-300 mb-1">
+                End date
+              </label>
+              <input
+                type="date"
+                value={adEnd}
+                onChange={(e) => setAdEnd(e.target.value)}
+                className="bg-gray-900 border border-gray-700 rounded px-3 py-2 w-full"
+              />
+            </div>
+
+            <div className="md:col-span-3">
+              <label className="block text-sm text-gray-300 mb-1">Image</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const f = e.target.files?.[0] || null;
+                  setAdFile(f);
+                  if (f) {
+                    const url = URL.createObjectURL(f);
+                    setAdPreview(url);
+                  } else {
+                    if (adPreview) {
+                      URL.revokeObjectURL(adPreview);
+                    }
+                    setAdPreview(null);
+                  }
+                }}
+                className="w-full text-sm text-gray-300 file:bg-gray-700 file:border-0 file:rounded file:px-3 file:py-2 file:text-white file:cursor-pointer hover:file:bg-gray-600 bg-gray-900 border border-gray-700 rounded"
+              />
+
+              {adPreview && (
+                <div className="mt-2">
+                  <img
+                    src={adPreview}
+                    alt="Ad preview"
+                    className="max-w-xs max-h-44 object-contain rounded border"
+                  />
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAdFile(null);
+                        URL.revokeObjectURL(adPreview);
+                        setAdPreview(null);
+                      }}
+                      className="mt-2 text-sm text-amber-500"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="md:col-span-3 flex items-center justify-between">
+              <div className="text-sm text-gray-300">{adMessage}</div>
+              <div>
+                <button
+                  type="submit"
+                  disabled={adLoading}
+                  className="bg-amber-600 hover:bg-amber-500 disabled:opacity-60 disabled:cursor-not-allowed text-white px-4 py-2 rounded"
+                >
+                  {adLoading ? "Uploading…" : "Upload Ad"}
+                </button>
+              </div>
             </div>
           </form>
         </section>

@@ -2,6 +2,7 @@ import React from "react";
 import brandData from "../assets/brandsData.js";
 import { useNavigate } from "react-router-dom";
 import Searchbar from "../components/Searchbar";
+import AdPopup from "../components/AdPopup";
 import LazyImage from "../components/LazyImage";
 
 const Homepage = () => {
@@ -12,6 +13,7 @@ const Homepage = () => {
   };
   return (
     <>
+      <AdPopup />
       <main>
         {/* clear fixed navbar */}
         <section

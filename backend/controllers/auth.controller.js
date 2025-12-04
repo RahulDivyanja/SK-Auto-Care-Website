@@ -5,6 +5,9 @@ import Order from "../models/order.model.js";
 import Stripe from "stripe";
 import dotenv from "dotenv";
 import jwt from "jsonwebtoken";
+import Ad from "../models/ads.model.js";
+import streamifier from "streamifier";
+import cloudinary from "../config/cloudinary.js";
 
 dotenv.config();
 
@@ -438,3 +441,110 @@ export const Login = async (req,res) => {
 
   res.json({ message: "Login successful", token });
 }
+
+export const uploadAd = async (req, res) => {
+  try {
+    // expect file in field named 'adImage'
+    if (!req.file) {
+      console.error("uploadAd: no req.file - request headers:", req.headers["content-type"] || req.headers);
+      console.error("uploadAd: req.body:", req.body);
+      return res.status(400).json({ message: "Image file is required" });
+    }
+
+    // log helpful file metadata for debugging
+    console.log("uploadAd: received file:", {
+      fieldname: req.file.fieldname,
+      originalname: req.file.originalname,
+      mimetype: req.file.mimetype,
+      size: req.file.size,
+      hasBuffer: !!req.file.buffer,
+      path: req.file.path || null,
+    });
+    console.log("uploadAd: req.body:", req.body);
+
+    let result = null;
+
+    try {
+      // multer memoryStorage -> req.file.buffer (preferred)
+      if (req.file.buffer) {
+        result = await new Promise((resolve, reject) => {
+          const uploadStream = cloudinary.uploader.upload_stream({ folder: "ads" }, (error, uploaded) => {
+            if (error) {
+              console.error("cloudinary upload_stream error:", error);
+              return reject(error);
+            }
+            resolve(uploaded);
+          });
+          streamifier.createReadStream(req.file.buffer).pipe(uploadStream);
+        });
+      } else if (req.file.path) {
+        // multer diskStorage -> req.file.path
+        result = await cloudinary.uploader.upload(req.file.path, { folder: "ads" });
+      } else {
+        console.error("uploadAd: unsupported upload format for file:", req.file);
+        return res.status(400).json({ message: "Unsupported upload format" });
+      }
+    } catch (uploadErr) {
+      console.error("uploadAd: cloudinary upload failed:", uploadErr);
+      return res.status(500).json({ message: "Image upload failed", error: uploadErr.message });
+    }
+
+    if (!result || (!result.secure_url && !result.url)) {
+      console.error("uploadAd: cloudinary returned invalid result:", result);
+      return res.status(500).json({ message: "Invalid upload result from Cloudinary" });
+    }
+
+    const newAd = await Ad.create({
+      title: req.body.title || "",
+      // match schema field name 'linkUrl'
+      linkUrl: req.body.link || req.body.linkUrl || "",
+      imageUrl: result.secure_url || result.url,
+      publicId: result.public_id,
+      isActive: req.body.active === "false" ? false : true,
+      startDate: req.body.startDate ? new Date(req.body.startDate) : undefined,
+      endDate: req.body.endDate ? new Date(req.body.endDate) : undefined,
+    });
+
+    res.status(201).json({ message: "Ad uploaded successfully", ad: newAd });
+  } catch (error) {
+    console.error("uploadAd unexpected error:", error);
+    res.status(500).json({ error: error.message || "Server error" });
+  }
+};
+
+export const getAds = async (req, res) => {
+  try {
+    const ads = await Ad.find({ isActive: true }).sort({ createdAt: -1 });
+    res.status(200).json({
+      success: true,
+      ads,
+    });
+  } catch (error) {
+     res.status(500).json({ message: "Server error", error: error.message })
+  }
+}
+
+export const deleteAd = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!id) return res.status(400).json({ message: "Ad id is required" });
+    const deleted = await Ad.findByIdAndDelete(id);
+    if (!deleted) return res.status(404).json({ message: "Ad not found" });
+    return res.json({ ok: true, id });
+  } catch (error) {
+    console.error("Error deleting ad:", error);
+    return res.status(500).json({ error: "Failed to delete ad" });
+  }
+}
+
+// Simple cloudinary credential check (non-destructive)
+export const cloudinaryCheck = async (req, res) => {
+  try {
+    // attempt to list a small number of resources to validate credentials
+    const info = await cloudinary.api.resources({ max_results: 1 });
+    return res.json({ ok: true, total_count: info.total_count ?? info.resources.length });
+  } catch (err) {
+    console.error("cloudinaryCheck failed:", err);
+    return res.status(500).json({ ok: false, message: err.message || "Cloudinary error" });
+  }
+};
