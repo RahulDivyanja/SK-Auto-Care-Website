@@ -22,6 +22,7 @@ const orderSchema = new mongoose.Schema({
   orderDate: { type: Date, default: Date.now },
   status: { type: String, default: "Pending" },
   paymentStatus: { type: String, default: "Unpaid" },
+  stripeSessionId: { type: String }, // Store Stripe session ID for payment verification
 });
 
 orderSchema.pre("save", async function (next) {

@@ -8,6 +8,8 @@ import jwt from "jsonwebtoken";
 import Ad from "../models/ads.model.js";
 import streamifier from "streamifier";
 import cloudinary from "../config/cloudinary.js";
+import { sendEmail } from "../services/emailService.js";
+import { orderConfirmationTemplate } from "../templates/emailTemplates.js";
 
 dotenv.config();
 
@@ -223,6 +225,11 @@ export const stripePayment = async (req, res) => {
     const quantity = Math.max(1, Math.min(parseInt(rawQuantity, 10) || 1, 100));
     const stripe = getStripe();
 
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    if (!process.env.FRONTEND_URL) {
+      console.warn("FRONTEND_URL not set; using http://localhost:5173 for success/cancel URLs");
+    }
+
     // sanitize images: strip invalid/too-long URLs
     const images = Array.isArray(product?.images)
       ? product.images
@@ -249,8 +256,8 @@ export const stripePayment = async (req, res) => {
           quantity,
         },
       ],
-      success_url: `${process.env.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.FRONTEND_URL}/cancel?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${frontendUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${frontendUrl}/cancel?session_id={CHECKOUT_SESSION_ID}`,
     });
 
     res.json({ id: session.id, url: session.url });
@@ -271,6 +278,64 @@ export const verifyStripeSession = async (req, res) => {
     });
 
     const paid = session.payment_status === "paid";
+
+    if (paid) {
+      try {
+        // Try to find existing order by stripeSessionId
+        let order = await Order.findOne({ stripeSessionId: session_id });
+
+        // If no order found, create one from Stripe session data
+        if (!order) {
+          const customerEmail = session.customer_details?.email;
+          const customerName = session.customer_details?.name || "Customer";
+          const address = [
+            session.customer_details?.address?.line1,
+            session.customer_details?.address?.city,
+            session.customer_details?.address?.state,
+            session.customer_details?.address?.postal_code,
+          ]
+            .filter(Boolean)
+            .join(", ");
+
+          order = await Order.create({
+            userName: customerName,
+            userEmail: customerEmail,
+            address: address || "N/A",
+            mobile: session.customer_details?.phone || "N/A",
+            productList: [],
+            totalAmount: session.amount_total / 100,
+            paymentStatus: "paid",
+            status: "confirmed",
+            stripeSessionId: session_id,
+          });
+          console.log("Order created from Stripe session:", order._id);
+        } else {
+          // Update existing order
+          order.paymentStatus = "paid";
+          order.status = "confirmed";
+          await order.save();
+          console.log("Order updated:", order._id);
+        }
+
+        // Send confirmation email with order object (not session)
+        if (order.userEmail) {
+          const { subject, htmlContent, textContent } = orderConfirmationTemplate(order);
+          const emailResult = await sendEmail(
+            order.userEmail,
+            subject,
+            htmlContent,
+            textContent
+          );
+          console.log("Order confirmation email sent:", emailResult);
+        } else {
+          console.warn("Order confirmation email skipped: missing userEmail");
+        }
+      } catch (emailError) {
+        console.error("Error sending order confirmation email:", emailError);
+        // Don't fail payment verification if email fails
+      }
+    }
+
     return res.json({
       paid,
       amount_total: session.amount_total,

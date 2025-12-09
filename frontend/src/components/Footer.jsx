@@ -22,7 +22,7 @@ const Footer = () => {
             <a href="https://www.facebook.com/skautocare" target="_blank">
               <FaFacebook />
             </a>
-            <a href="https://www.facebook.com/skautocare" target="_blank">
+            <a href="mailto:info@skautocare.com" target="_blank">
               <MdEmail />
             </a>
             <a href="https://wa.me/971547530870" target="_blank">
