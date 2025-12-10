@@ -197,8 +197,7 @@ ${address}
 Email: ${email}
 Phone: ${mobile}
 
-If you have any questions about your order, please contact us at support@skautocare.com
-
+If you have any questions about your order, please contact us at skautocare831@gmail.com or whatsapp +971 54 753 0870.
 ---
 © ${new Date().getFullYear()} SK Auto Care. All rights reserved.
   `;

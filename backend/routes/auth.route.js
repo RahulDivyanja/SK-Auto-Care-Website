@@ -7,7 +7,6 @@ import {
   addCategory,
   addMultipleCategories,
   addProduct,
-
   deleteProduct,
   getCategories,
   getBrands,
