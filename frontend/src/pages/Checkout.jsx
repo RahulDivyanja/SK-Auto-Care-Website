@@ -49,6 +49,22 @@ const Checkout = () => {
 
     try {
       setIsSubmitting(true);
+
+      // 1) Create Stripe session
+      const apiRes = await API.post("/payments/create-checkout-session", {
+        product,
+        quantity,
+      });
+      const session = apiRes.data;
+
+      if (!session || !session.id || !session.url) {
+        console.error("Invalid session response", session);
+        toast.error("Unable to start payment. Please try again later.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      // 2) Create order linked to the Stripe session
       const orderPayload = {
         userName: fullName,
         userEmail: email,
@@ -63,28 +79,16 @@ const Checkout = () => {
           },
         ],
         totalAmount: Number((unitPrice * quantity).toFixed(2)),
+        stripeSessionId: session.id,
       };
       const orderRes = await API.post("/orders/place-order", orderPayload);
       const Order = orderRes.data;
-
       const orderId = Order._id || Order.id || Order.orderId;
       if (orderId) sessionStorage.setItem("lastOrderId", String(orderId));
 
-      const apiRes = await API.post("/payments/create-checkout-session", {
-        product,
-        quantity,
-      });
-      const session = apiRes.data;
-
-      if (session && session.url) {
-        // navigate browser directly to Stripe Checkout page
-        window.location.href = session.url;
-        return;
-      }
-
-      console.error("Invalid session response", session);
-      toast.error("Unable to start payment. Please try again later.");
-      setIsSubmitting(false);
+      // 3) Redirect to Stripe Checkout
+      window.location.href = session.url;
+      return;
     } catch (err) {
       console.error("Failed to create checkout session", err);
       toast.error("Unable to start payment. Please try again later.");
@@ -313,7 +317,7 @@ const Checkout = () => {
                 src={images[imgIndex]}
                 alt={product.name || "product image"}
                 decoding="async"
-                fetchpriority="high"
+                fetchPriority="high"
                 className="w-auto h-40 object-contain bg-white max-h-96 mx-auto"
                 onError={(e) => {
                   e.currentTarget.src = "/placeholder.png";

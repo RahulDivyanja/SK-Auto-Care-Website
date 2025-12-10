@@ -7,11 +7,7 @@ import {
   addCategory,
   addMultipleCategories,
   addProduct,
-  stripePayment,
-  verifyStripeSession,
-  createOrder,
-  updateOrder,
-  listOrders,
+
   deleteProduct,
   getCategories,
   getBrands,
@@ -33,11 +29,6 @@ router.get("/categories", getCategories);
 router.get("/brands", getBrands);
 router.post("/product", verifyAdmin, addProduct);
 router.delete("/product/:id", verifyAdmin, deleteProduct);
-router.post("/payments/create-checkout-session", stripePayment);
-router.get("/payments/verify", verifyStripeSession);
-router.post("/orders/place-order", createOrder);
-router.get("/orders", verifyAdmin, listOrders);
-router.patch("/orders/:orderId", verifyAdmin, updateOrder);
 router.get("/check", verifyToken, (req, res) => {
   res.status(200).json({ message: "Token is valid", admin: req.admin });
 });

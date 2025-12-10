@@ -15,6 +15,15 @@ API.interceptors.request.use((config) => {
       delete config.headers["Content-Type"];
     }
   }
+
+  // Attach admin token from localStorage if not already present
+  if (!config.headers?.Authorization) {
+    const token = localStorage.getItem("admin_token");
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  }
   return config;
 });
 

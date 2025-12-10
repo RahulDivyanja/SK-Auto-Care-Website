@@ -4,6 +4,8 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import {connectDB} from "./db/connectDB.js";
 import authRoutes from "./routes/auth.route.js";
+import orderRoutes from "./routes/order.route.js";
+import paymentRoutes from "./routes/payment.route.js";
 dotenv.config();
 
 const app = express();
@@ -18,7 +20,8 @@ app.use(cors({
 }));
 
 app.use("/api", authRoutes);
-
+app.use("/api", orderRoutes);
+app.use("/api", paymentRoutes);
 
 
 

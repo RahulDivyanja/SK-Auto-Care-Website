@@ -27,9 +27,12 @@ const orderSchema = new mongoose.Schema({
 
 orderSchema.pre("save", async function (next) {
   if (!this.orderId) {
-    // Generate unique, human-readable order ID like ORD-0001
-    const count = await mongoose.models.Order.countDocuments();
-    this.orderId = `ORD-${(count + 1).toString().padStart(4, "0")}`;
+    // Generate a collision-resistant order id
+    const ts = Date.now();
+    const rand = Math.floor(Math.random() * 1000)
+      .toString()
+      .padStart(3, "0");
+    this.orderId = `ORD-${ts}-${rand}`;
   }
   next();
 });
