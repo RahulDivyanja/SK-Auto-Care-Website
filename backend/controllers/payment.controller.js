@@ -1,4 +1,5 @@
 import Order from "../models/order.model.js";
+import Product from "../models/product.model.js";
 import { getStripe,sanitizeImageUrl } from "../config/stripe.js";
 import { sendEmail } from "../services/emailService.js";
 import { orderConfirmationTemplate } from "../templates/emailTemplates.js";
@@ -7,7 +8,17 @@ dotenv.config();
 
 export const stripePayment = async (req, res) => {
   try {
-    const { product, quantity: rawQuantity } = req.body;
+    const {product,quantity: rawQuantity } = req.body;
+    const productId = product?._id;
+    if (!productId) {
+      return res.status(400).json({ error: "Product ID is required" });
+    }
+
+    const productDB = await Product.findById(productId);
+    if (!productDB) {
+      return res.status(404).json({ error: "Product not found" });
+    }
+
     const quantity = Math.max(1, Math.min(parseInt(rawQuantity, 10) || 1, 100));
     const stripe = getStripe();
 
@@ -33,11 +44,11 @@ export const stripePayment = async (req, res) => {
           price_data: {
             currency: "usd",
             product_data: {
-              name: product.name,
-              description: product.description,
+              name: productDB.name,
+              description: productDB.description,
               images: sanitizedImages,
             },
-            unit_amount: Math.round(product.price * 100),
+            unit_amount: Math.round(productDB.price * 100),
           },
           quantity,
         },
@@ -71,11 +82,7 @@ export const verifyStripeSession = async (req, res) => {
 
       if (!order) {
         console.warn("No order found for stripeSessionId:", session_id);
-        // We generally still return success to the frontend so the UI doesn't crash, 
-        // but we log the data inconsistency.
       } else {
-        // --- FIX: IDEMPOTENCY CHECK ---
-        // Check if we have ALREADY processed this order to prevent duplicate emails
         if (order.paymentStatus !== "paid") {
             
           order.paymentStatus = "paid";
@@ -85,8 +92,6 @@ export const verifyStripeSession = async (req, res) => {
 
           // Send confirmation email
           if (order.userEmail) {
-            // Run email in background (don't await) to speed up response
-            // OR await it inside a try/catch if you strictly need to know it sent
             const { subject, htmlContent, textContent } = orderConfirmationTemplate(order);
             
             sendEmail(order.userEmail, subject, htmlContent, textContent)
