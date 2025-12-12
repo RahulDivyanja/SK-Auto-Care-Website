@@ -70,7 +70,7 @@ const Checkout = () => {
         userEmail: email,
         address,
         mobile: mobileNumber,
-        productList: [
+        products: [
           {
             productId: product.id || product._id,
             name: product.name,

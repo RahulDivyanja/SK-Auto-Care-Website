@@ -17,7 +17,7 @@ const PaymentSuccess = () => {
   useEffect(() => {
     (async () => {
       const session_id = params.get("session_id");
-      const orderId = sessionStorage.getItem("lastOrderId");
+      // const orderId = sessionStorage.getItem("lastOrderId");
 
       if (!session_id) {
         toast.error("Missing session id");
@@ -39,9 +39,9 @@ const PaymentSuccess = () => {
         });
 
         // 2) If paid and we have an order id, mark as paid
-        if (data?.paid && orderId) {
-          await API.patch(`/orders/${orderId}`, { paymentStatus: "paid" });
-        }
+        // if (data?.paid && orderId) {
+        //   await API.patch(`/orders/${orderId}`, { paymentStatus: "paid" });
+        // }
 
         // optional: clear stored id after update
         sessionStorage.removeItem("lastOrderId");
