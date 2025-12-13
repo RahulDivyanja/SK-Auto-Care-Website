@@ -148,7 +148,7 @@ export const orderConfirmationTemplate = (order) => {
               <!-- Help Text -->
               <p style="margin: 30px 0 0 0; font-size: 14px; color: #666; line-height: 1.6;">
                 If you have any questions about your order, please contact us at 
-                <a href="mailto:support@skautocare.com" style="color: #667eea; text-decoration: none;">support@skautocare.com</a>
+                <a href="mailto:skautocare831@gmail.com" style="color: #667eea; text-decoration: none;">skautocare831@gmail.com</a>
               </p>
             </td>
           </tr>
