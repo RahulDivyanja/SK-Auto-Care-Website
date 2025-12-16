@@ -4,12 +4,13 @@ import { useNavigate } from "react-router-dom";
 import Searchbar from "../components/Searchbar";
 import AdPopup from "../components/AdPopup";
 import LazyImage from "../components/LazyImage";
-
+import LiquidEther from "../components/LiquidEther.jsx";
+import Particles from "../components/Particles.jsx";
 const Homepage = () => {
   const navigate = useNavigate();
   const handleBrandClick = (brandName) => {
-     navigate(`/brands/${encodeURIComponent(brandName.toLowerCase())}`);
-     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    navigate(`/brands/${encodeURIComponent(brandName.toLowerCase())}`);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   };
   return (
     <>
@@ -18,16 +19,29 @@ const Homepage = () => {
         {/* clear fixed navbar */}
         <section
           id="home"
-          className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-700 text-white min-h-[100vh]"
+          className="relative bg-gradient-to-r from-gray-900 via-gray-800 to-gray-700 text-white min-h-[100vh] overflow-hidden w-full z-0"
         >
+          <div className="absolute inset-0 z-10">
+            <Particles
+              particleColors={["#ffffff", "#ffffff"]}
+              particleCount={200}
+              particleSpread={10}
+              speed={0.1}
+              particleBaseSize={100}
+              moveParticlesOnHover={true}
+              alphaParticles={false}
+              disableRotation={false}
+            />
+          </div>
+
           <div className="container mx-auto px-6 py-20 md:py-28">
-            <div className="grid gap-8 md:grid-cols-2 md:items-center lg:m-10">
+            <div className="relative grid gap-8 md:grid-cols-2 md:items-center lg:m-10 z-20">
               {/* Left: headline + search + CTAs */}
               <div>
-                <h1 className="text-2xl md:text-4xl lg:text-4xl font-extrabold leading-tight">
+                <h1 className=" text-2xl md:text-4xl lg:text-4xl font-extrabold leading-tight ">
                   Premium Auto Parts & Service for Your Vehicle
                 </h1>
-                <p className="mt-6 text-gray-300 max-w-xl lg:text-2xl">
+                <p className="mt-6 text-gray-300 max-w-xl lg:text-2xl z-20">
                   Fast delivery, trusted brands and expert support. Find parts
                   by model, brand or part number or contact our team for help.
                 </p>
