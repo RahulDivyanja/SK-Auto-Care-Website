@@ -4,6 +4,7 @@ import { getStripe,sanitizeImageUrl } from "../config/stripe.js";
 import { sendEmail } from "../services/emailService.js";
 import { orderConfirmationTemplate } from "../templates/emailTemplates.js";
 import dotenv from "dotenv";
+import { adminOrderNotificationTemplate } from "../templates/AdminEmail.js";
 dotenv.config();
 
 export const stripePayment = async (req, res) => {
@@ -90,6 +91,13 @@ export const verifyStripeSession = async (req, res) => {
           await order.save();
           console.log("Order updated as paid:", order._id);
 
+          const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL;
+          if (adminEmail) {
+            const { subject, htmlContent, textContent } = adminOrderNotificationTemplate(order);
+            sendEmail(adminEmail, `New Order Paid: ${order.orderId}`, htmlContent, textContent)
+              .then(() => console.log("Admin notification email sent"))
+              .catch((err) => console.error("Admin email failed", err));
+          }
           // Send confirmation email
           if (order.userEmail) {
             const { subject, htmlContent, textContent } = orderConfirmationTemplate(order);
