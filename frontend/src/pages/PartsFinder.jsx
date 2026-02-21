@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import API from "../services/api";
 import { useNavigate } from "react-router-dom";
 import LazyImage from "../components/LazyImage";
+import { ThreeDot } from "react-loading-indicators";
 
 const PartsFinder = () => {
   const { brandName } = useParams();
@@ -394,11 +395,25 @@ const PartsFinder = () => {
                     Select a brand to view products.
                   </p>
                 ) : loading ? (
-                  <div className="fixed inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm z-50">
-                    <div className="h-14 w-14 animate-spin rounded-full border-4 border-t-transparent border-blue-500 mb-4"></div>
-                    <p className="text-gray-700 font-medium tracking-wide">
-                      Loading your auto experience...
-                    </p>
+                  <div className="fixed inset-0 z-50 flex items-center justify-center">
+                    <div
+                      className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+                      aria-hidden="true"
+                    />
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="relative z-10 w-full max-w-sm mx-4 bg-gray-800/95 text-white p-6 rounded-lg shadow-lg flex flex-col items-center gap-3"
+                    >
+                      {" "}
+                      <ThreeDot color="#f59e0b" size="48px" />
+                      <h3 className="text-lg font-semibold">
+                        Loading your auto experience…
+                      </h3>
+                      <p className="text-sm text-gray-300 text-center">
+                        Fetching products — this may take a moment.
+                      </p>
+                    </div>
                   </div>
                 ) : products.length === 0 ? (
                   <p className="text-gray-300 text-center">
@@ -462,18 +477,20 @@ const PartsFinder = () => {
             </div>
           </div>
 
-          <aside className="sidebar hidden md:block col-span-1 order-1 md:order-1 lg:order-1 bg-gray-700/15 shadow-md mb-20 md:sticky md:top-20 md:h-[calc(100vh-6rem)] md:rounded">
+          <aside className="sidebar hidden md:block col-span-1 order-1 md:order-1 lg:order-1 bg-gray-700/15 shadow-md mb-20 md:sticky md:top-20 md:h-[calc(100vh-6rem)] md:rounded-md">
             <h2 className="sidebar-title sticky top-0 z-20 text-white text-[20px] font-bold p-4 bg-gray-800 select-none md:rounded-t">
               Select Your Part Category
             </h2>
-            <ul className="sidebar-list overflow-auto md:overflow-auto md:max-h-[calc(100vh-6rem-56px)] space-y-1 p-2 text-white scrollbar scrollbar-thin scrollbar-thumb-amber-500 scrollbar-thumb-rounded scrollbar-track-transparent">
+            <ul className="sidebar-list overflow-auto md:overflow-auto md:max-h-[calc(100vh-6rem-56px)] space-y-1 p-2 text-white scrollbar scrollbar-thin scrollbar-thumb-gray-500 scrollbar-thumb-rounded scrollbar-track-transparent">
               {categories.map((category) => {
                 const active = categoryParam === category.name;
                 return (
                   <li
                     key={category.name}
                     className={`flex items-center gap-3 p-2 rounded cursor-pointer text-[16px] md:text-[18px] font-semibold ${
-                      active ? "border-l-3 border-blue-700 bg-linear-to-r from-blue-700/30 to-blue-700/10 text-white" : "hover:bg-gray-700"
+                      active
+                        ? "border-l-3 border-blue-700 bg-linear-to-r from-blue-700/30 to-blue-700/10 text-white"
+                        : "hover:bg-gray-700"
                     }`}
                     onClick={() => updateFilter(category.name)}
                   >
