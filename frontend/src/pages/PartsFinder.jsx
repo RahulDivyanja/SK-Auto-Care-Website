@@ -411,7 +411,7 @@ const PartsFinder = () => {
                         Loading your auto experience…
                       </h3>
                       <p className="text-sm text-gray-300 text-center">
-                        Fetching products — this may take a moment.
+                        This may take a moment.
                       </p>
                     </div>
                   </div>
