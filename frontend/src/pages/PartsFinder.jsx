@@ -462,7 +462,7 @@ const PartsFinder = () => {
             </div>
           </div>
 
-          <aside className="hidden md:block sidebar col-span-1 order-1 md:order-1 lg:order-1 bg-gray-700/15 shadow-md mb-20 md:sticky md:top-20 md:h-[calc(100vh-6rem)] md:overflow-auto md:rounded">
+          <aside className="hidden md:block sidebar col-span-1 order-1 md:order-1 lg:order-1 bg-gray-700/15 shadow-md mb-20 md:sticky md:top-20 md:h-[calc(100vh-6rem)] md:overflow-auto md:rounded scrollbar scrollbar-thin scrollbar-thumb-amber-500 scrollbar-thumb-rounded scrollbar-track-transparent">
             <h2 className="sidebar-title text-white text-[20px] font-bold p-4 bg-gray-500/50 select-none md:rounded-t">
               Select Your Part Category
             </h2>
