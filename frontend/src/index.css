@@ -38,7 +38,7 @@
 /* Custom sidebar scrollbar to ensure consistent appearance */
 .sidebar {
   scrollbar-width: thin; /* Firefox */
-  scrollbar-color: #504d4d transparent; /* thumb color and track (Firefox) */
+  scrollbar-color: #808080 transparent; /* thumb color and track (Firefox) */
 }
 
 .sidebar::-webkit-scrollbar {
@@ -51,7 +51,7 @@
 }
 
 .sidebar::-webkit-scrollbar-thumb {
-  background-color: #f59e0b; /* amber-500 */
+  background-color: #808080; /* gray-500 */
   border-radius: 9999px;
   border: 2px solid transparent;
   background-clip: content-box;
