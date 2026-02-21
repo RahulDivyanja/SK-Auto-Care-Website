@@ -58,5 +58,31 @@
 }
 
 .sidebar::-webkit-scrollbar-thumb:hover {
+  background-color: #808080; /* amber-600 */
+}
+
+/* Scrollbar specifically for the scrollable category list */
+.sidebar-list {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: #808080 transparent; /* gray-500 thumb for Firefox */
+}
+
+.sidebar-list::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.sidebar-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-list::-webkit-scrollbar-thumb {
+  background-color: #808080; /* gray-500 */
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.sidebar-list::-webkit-scrollbar-thumb:hover {
   background-color: #d97706; /* amber-600 */
 }

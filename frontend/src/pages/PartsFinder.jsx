@@ -462,11 +462,11 @@ const PartsFinder = () => {
             </div>
           </div>
 
-          <aside className="sidebar hidden md:block col-span-1 order-1 md:order-1 lg:order-1 bg-gray-700/15 shadow-md mb-20 md:sticky md:top-20 md:h-[calc(100vh-6rem)] md:overflow-auto md:rounded scrollbar scrollbar-thin scrollbar-thumb-amber-500 scrollbar-thumb-rounded scrollbar-track-transparent">
+          <aside className="sidebar hidden md:block col-span-1 order-1 md:order-1 lg:order-1 bg-gray-700/15 shadow-md mb-20 md:sticky md:top-20 md:h-[calc(100vh-6rem)] md:rounded">
             <h2 className="sidebar-title sticky top-0 z-20 text-white text-[20px] font-bold p-4 bg-gray-800 select-none md:rounded-t">
               Select Your Part Category
             </h2>
-            <ul className=" space-y-1 p-2 text-white">
+            <ul className="sidebar-list overflow-auto md:overflow-auto md:max-h-[calc(100vh-6rem-56px)] space-y-1 p-2 text-white scrollbar scrollbar-thin scrollbar-thumb-amber-500 scrollbar-thumb-rounded scrollbar-track-transparent">
               {categories.map((category) => {
                 const active = categoryParam === category.name;
                 return (
