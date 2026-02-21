@@ -473,7 +473,7 @@ const PartsFinder = () => {
                   <li
                     key={category.name}
                     className={`flex items-center gap-3 p-2 rounded cursor-pointer text-[16px] md:text-[18px] font-semibold ${
-                      active ? "bg-red-600 text-white" : "hover:bg-gray-700"
+                      active ? "border-l-3 border-blue-700 bg-linear-to-r from-blue-700/30 to-blue-700/10 text-white" : "hover:bg-gray-700"
                     }`}
                     onClick={() => updateFilter(category.name)}
                   >
