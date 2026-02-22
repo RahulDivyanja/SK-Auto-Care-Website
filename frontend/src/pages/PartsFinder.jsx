@@ -13,12 +13,13 @@ const PartsFinder = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   // URL params - prefer path param first, then query param
-  const initialBrand = brandName || searchParams.get("brand") || "";
+  const initialBrand = brandName || searchParams.get("brand") || "Toyota";
   const initialCategory = searchParams.get("category") || "";
   const initialQuery = searchParams.get("q") || "";
 
   // local state
   const [selectedBrand, setSelectedBrand] = useState(initialBrand);
+  const [brandOpen, setBrandOpen] = useState(false);
   const [categoryParam, setCategoryParam] = useState(initialCategory);
   const [searchValue, setSearchValue] = useState(initialQuery);
   const [showSearchModal, setShowSearchModal] = useState(false);
@@ -105,9 +106,10 @@ const PartsFinder = () => {
     setSearchParams(params);
   };
 
-  const handleBrandChange = (e) => {
-    const b = e.target.value;
+  const handleBrandChange = (eOrValue) => {
+    const b = typeof eOrValue === "string" ? eOrValue : eOrValue.target.value;
     setSelectedBrand(b);
+    setBrandOpen(false);
     // If currently on /brands/:brandName, push a navigation to the new brand path
     if (brandName) {
       if (b) {
@@ -162,24 +164,59 @@ const PartsFinder = () => {
               <label htmlFor="brand" className="sr-only">
                 Filter by brand
               </label>
-              <select
-                name="brand"
-                id="brand"
-                value={selectedBrand}
-                onChange={handleBrandChange}
-                className="hidden md:block w-full bg-gray-800 text-white text-base md:text-[18px] placeholder-gray-400 px-4 py-2 rounded-[8px] border border-blue-700 focus:outline-none focus:ring-2 focus:ring-red-600"
-              >
-                <option value="">All Brands</option>
-                {brandData.map((brand) => (
-                  <option
-                    key={brand.id}
-                    value={brand.name}
-                    className="text-base md:text-[20px]"
+              <div className="hidden md:block w-full">
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setBrandOpen((o) => !o)}
+                    className="w-full bg-gray-800 text-white text-base md:text-[18px] placeholder-gray-400 px-4 py-2 rounded-[8px] border border-blue-700 focus:outline-none focus:ring-2 focus:ring-red-600 flex items-center justify-between"
+                    aria-haspopup="listbox"
+                    aria-expanded={brandOpen}
                   >
-                    {brand.name}
-                  </option>
-                ))}
-              </select>
+                    <span className="truncate text-left">
+                      {selectedBrand || "Select Brand"}
+                    </span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-4 w-4 text-gray-300 ml-2"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.06z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+
+                  {brandOpen && (
+                    <ul
+                      role="listbox"
+                      className="absolute mt-1 left-0 right-0 z-50 max-h-60 overflow-auto bg-gray-800 rounded-md border border-gray-700 p-1 text-white sidebar-list"
+                    >
+                      <li
+                        role="option"
+                        onClick={() => handleBrandChange("")}
+                        className="px-3 py-2 rounded cursor-pointer hover:bg-gray-700"
+                      >
+                        All Brands
+                      </li>
+                      {brandData.map((brand) => (
+                        <li
+                          key={brand.id}
+                          role="option"
+                          onClick={() => handleBrandChange(brand.name)}
+                          className="px-3 py-2 rounded cursor-pointer hover:bg-gray-700"
+                        >
+                          {brand.name}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
               {/* Mobile: open search & filters modal */}
               <button
                 type="button"
@@ -190,6 +227,7 @@ const PartsFinder = () => {
                 <span>Search & Filters</span>
               </button>
             </div>
+
             <div className="hidden md:flex-1 md:block w-full">
               <label htmlFor="parts-search" className="sr-only">
                 Search parts

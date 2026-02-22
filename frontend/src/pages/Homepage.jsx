@@ -16,7 +16,7 @@ const Homepage = () => {
   const logosMemo = useMemo(() => brandData.map((b) => ({ src: b.image, alt: b.name })), []);
 
   const handleBrandClick = (brandName) => {
-    navigate(`/brands/${encodeURIComponent(brandName.toLowerCase())}`);
+    navigate(`/brands/${encodeURIComponent(brandName.toLowerCase())}?category=Air+%26+Fuel+Delivery`);
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   };
   return (
