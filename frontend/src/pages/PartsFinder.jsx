@@ -381,7 +381,7 @@ const PartsFinder = () => {
                         }}
                         className={`flex items-center gap-2 text-sm p-2 rounded text-left ${
                           categoryParam === c.name
-                            ? "bg-red-600 text-white"
+                            ? "border-l-3 border-blue-300 bg-linear-to-r from-blue-700/30 to-blue-700/10 text-white"
                             : "bg-gray-800 text-gray-200 hover:bg-gray-700"
                         }`}
                       >
