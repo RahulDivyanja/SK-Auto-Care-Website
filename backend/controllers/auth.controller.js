@@ -71,7 +71,7 @@ export const addMultipleCategories = async (req, res) => {
 
 export const addProduct = async (req, res) => {
   try {
-    const { name, brand, category, price, description, stock, images } =
+    const { name, brand, category, price, model, description, stock, images } =
       req.body;
 
     if (!name || !brand || !category || !price) {
@@ -84,6 +84,7 @@ export const addProduct = async (req, res) => {
       brand,
       category,
       price,
+      model,
       description,
       stock,
       images,

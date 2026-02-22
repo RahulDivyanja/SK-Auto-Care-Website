@@ -17,7 +17,7 @@ export default function LazyImage({
   src,
   alt = "",
   className = "",
-  placeholder = "/placeholder.png",
+  placeholder = "https://tenor.com/view/image-placeholder-gif-2761853289658880835",
   rootMargin = "200px 0px",
   sizes,
   onLoad,
