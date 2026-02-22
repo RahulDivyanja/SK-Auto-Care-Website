@@ -11,12 +11,33 @@ const toArray = (v) => {
   return [];
 };
 
-const Stat = ({ label, value }) => (
-  <div className="bg-gray-800/60 rounded-lg p-4">
-    <div className="text-sm text-gray-300">{label}</div>
-    <div className="text-2xl font-semibold text-white">{value}</div>
-  </div>
-);
+const Stat = ({ label, value, icon, accent = "amber", sub }) => {
+  const colors = {
+    amber:  "from-amber-500/20 to-amber-600/5  text-amber-400  bg-amber-500/15  ring-amber-500/30",
+    blue:   "from-blue-500/20  to-blue-600/5   text-blue-400   bg-blue-500/15   ring-blue-500/30",
+    green:  "from-green-500/20 to-green-600/5   text-green-400  bg-green-500/15  ring-green-500/30",
+    red:    "from-red-500/20   to-red-600/5     text-red-400    bg-red-500/15    ring-red-500/30",
+  };
+  const [grad, _text, bg, ring] = (colors[accent] || colors.amber).split(/\s{2,}/);
+  return (
+    <div className={`relative overflow-hidden rounded-xl bg-gradient-to-br ${grad} border border-white/5 p-5 transition hover:scale-[1.02] hover:shadow-lg`}> 
+      {/* decorative circle */}
+      <div className={`absolute -top-4 -right-4 h-20 w-20 rounded-full ${bg} blur-2xl opacity-60`} />
+      <div className="relative flex items-start justify-between">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wider text-gray-400">{label}</p>
+          <p className="mt-1 text-3xl font-bold text-white">{value}</p>
+          {sub && <p className="mt-1 text-xs text-gray-400">{sub}</p>}
+        </div>
+        {icon && (
+          <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${bg} ring-1 ${ring} text-lg`}>
+            {icon}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
 
 const ProductRow = ({ p, onDelete }) => (
   <tr className="border-t border-gray-700">
@@ -78,6 +99,7 @@ export default function Dashboard() {
   const [pPrice, setPPrice] = useState("");
   const [pStock, setPStock] = useState("");
   const [pBrand, setPBrand] = useState("");
+  const [pYear,setPYear] = useState("");
   const [pCategory, setPCategory] = useState("");
   const [pModel, setPModel] = useState("");
 
@@ -103,12 +125,16 @@ export default function Dashboard() {
   const [oLoading, setOLoading] = useState(false);
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [oPage, setOPage] = useState(1);
+  const oPerPage = 10;
 
   // stats
   const totalRevenue = useMemo(
     () => orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0),
     [orders]
   );
+  const oPages = Math.max(1, Math.ceil(orders.length / oPerPage));
+  const paginatedOrders = orders.slice((oPage - 1) * oPerPage, oPage * oPerPage);
 
   const loadProducts = async () => {
     setPLoading(true);
@@ -197,6 +223,7 @@ export default function Dashboard() {
       stock: Number(pStock || 0),
       brand: pBrand || undefined,
       model: pModel || undefined,
+      year: pYear || undefined,
       category: pCategory || undefined,
       description: pDesc || undefined,
       images: images,
@@ -208,6 +235,7 @@ export default function Dashboard() {
       setPStock("");
       setPBrand("");
       setPModel("");
+      setPYear("");
       setPCategory("");
       setImages([]);
       setPDesc("");
@@ -324,16 +352,39 @@ export default function Dashboard() {
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Stat label="Products" value={products.length} />
-          <Stat label="Orders" value={orders.length} />
-          <Stat label="Revenue (total)" value={`$${totalRevenue.toFixed(2)}`} />
           <Stat
-            label="Paid orders"
+            label="Products"
+            value={products.length}
+            icon="📦"
+            accent="blue"
+            sub="Total in catalog"
+          />
+          <Stat
+            label="Orders"
+            value={orders.length}
+            icon="🛒"
+            accent="amber"
+            sub="All time"
+          />
+          <Stat
+            label="Revenue"
+            value={`$${totalRevenue.toFixed(2)}`}
+            icon="💰"
+            accent="green"
+            sub="Gross total"
+          />
+          <Stat
+            label="Paid Orders"
             value={
               orders.filter(
                 (o) => String(o.paymentStatus).toLowerCase() === "paid"
               ).length
             }
+            icon="✅"
+            accent="red"
+            sub={`${orders.length ? Math.round(
+              (orders.filter((o) => String(o.paymentStatus).toLowerCase() === "paid").length / orders.length) * 100
+            ) : 0}% of total`}
           />
         </div>
 
@@ -431,7 +482,7 @@ export default function Dashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {orders.map((o) => (
+                  {paginatedOrders.map((o) => (
                     <OrderRow
                       key={o._id}
                       o={o}
@@ -441,6 +492,31 @@ export default function Dashboard() {
                   ))}
                 </tbody>
               </table>
+              {/* Pagination */}
+              <div className="mt-3 flex items-center justify-between text-sm">
+                <span className="text-gray-400">
+                  Showing {(oPage - 1) * oPerPage + 1}–{Math.min(oPage * oPerPage, orders.length)} of {orders.length}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setOPage((p) => Math.max(1, p - 1))}
+                    disabled={oPage <= 1}
+                    className="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Prev
+                  </button>
+                  <span className="text-gray-300">
+                    Page {oPage} / {oPages}
+                  </span>
+                  <button
+                    onClick={() => setOPage((p) => Math.min(oPages, p + 1))}
+                    disabled={oPage >= oPages}
+                    className="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </section>
@@ -506,6 +582,12 @@ export default function Dashboard() {
               className="bg-gray-900 border border-gray-700 rounded px-3 py-2"
             />
             <input
+              value={pYear}
+              onChange={(e) => setPYear(e.target.value)}
+              placeholder="Model Year"
+              className="bg-gray-900 border border-gray-700 rounded px-3 py-2"
+            />
+            <textarea
               value={pDesc}
               onChange={(e) => setPDesc(e.target.value)}
               placeholder="Description"

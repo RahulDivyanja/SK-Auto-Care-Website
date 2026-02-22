@@ -85,6 +85,7 @@ export const addProduct = async (req, res) => {
       category,
       price,
       model,
+      year: req.body.year || undefined,
       description,
       stock,
       images,
@@ -127,7 +128,7 @@ export const getBrands = async (req, res) => {
 export const getFilteredProducts = async (req, res) => {
   try {
     const brandName = req.query.brand || req.params.brandName || undefined;
-    const { q, category } = req.query;
+    const { q, category, model: modelQuery, year: yearQuery } = req.query;
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
     const limit = Math.max(parseInt(req.query.limit, 10) || 20, 1);
     const skip = (page - 1) * limit;
@@ -168,6 +169,18 @@ export const getFilteredProducts = async (req, res) => {
         ),
       });
       if (cat) conditions.category = cat._id;
+    }
+    // Optional model filter (string match)
+    if (modelQuery) {
+      const safeModel = String(modelQuery).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      conditions.model = new RegExp(safeModel, "i");
+    }
+    // Optional year filter (number equality)
+    if (yearQuery) {
+      const y = parseInt(yearQuery, 10);
+      if (!Number.isNaN(y)) {
+        conditions.year = y;
+      }
     }
 
     const total = await Product.countDocuments(conditions);
