@@ -39,23 +39,124 @@ const Stat = ({ label, value, icon, accent = "amber", sub }) => {
   );
 };
 
-const ProductRow = ({ p, onDelete }) => (
-  <tr className="border-t border-gray-700">
-    <td className="p-2">{p.name}</td>
-    <td className="p-2">${p.price?.toFixed?.(2) ?? p.price}</td>
-    <td className="p-2">{p.stock ?? 0}</td>
-    <td className="p-2">{p.brand?.name || "-"}</td>
-    <td className="p-2">{p.category?.name || "-"}</td>
-    <td className="p-2 text-right">
-      <button
-        onClick={() => onDelete(p._id)}
-        className="px-3 py-1 text-sm rounded bg-red-600 hover:bg-red-700 text-white"
-      >
-        Delete
-      </button>
-    </td>
-  </tr>
-);
+const ProductRow = ({ p, onDelete, onUpdate, brands, categories }) => {
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState({
+    name: p.name || "",
+    price: p.price ?? "",
+    stock: p.stock ?? 0,
+    brand: p.brand?._id || "",
+    category: p.category?._id || "",
+    model: p.model || "",
+  });
+  const [saving, setSaving] = useState(false);
+
+  const handleChange = (field, value) => setForm((f) => ({ ...f, [field]: value }));
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await onUpdate(p._id, {
+        name: form.name,
+        price: Number(form.price),
+        stock: Number(form.stock),
+        brand: form.brand || undefined,
+        category: form.category || undefined,
+        model: form.model || undefined,
+      });
+      setEditing(false);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCancel = () => {
+    setForm({
+      name: p.name || "",
+      price: p.price ?? "",
+      stock: p.stock ?? 0,
+      brand: p.brand?._id || "",
+      category: p.category?._id || "",
+      model: p.model || "",
+    });
+    setEditing(false);
+  };
+
+  const inputClass = "bg-gray-900 border border-gray-600 rounded px-2 py-1 w-full text-white text-sm";
+
+  if (!editing) {
+    return (
+      <tr className="border-t border-gray-700">
+        <td className="p-2">{p.name}</td>
+        <td className="p-2">${p.price?.toFixed?.(2) ?? p.price}</td>
+        <td className="p-2">{p.stock ?? 0}</td>
+        <td className="p-2">{p.brand?.name || "-"}</td>
+        <td className="p-2">{p.category?.name || "-"}</td>
+        <td className="p-2">{p.model || "-"}</td>
+        <td className="p-2 text-right space-x-2">
+          <button
+            onClick={() => setEditing(true)}
+            className="px-3 py-1 text-sm rounded bg-amber-600 hover:bg-amber-500 text-white"
+          >
+            Edit
+          </button>
+          <button
+            onClick={() => onDelete(p._id)}
+            className="px-3 py-1 text-sm rounded bg-red-600 hover:bg-red-700 text-white"
+          >
+            Delete
+          </button>
+        </td>
+      </tr>
+    );
+  }
+
+  return (
+    <tr className="border-t border-gray-700 bg-gray-800/60">
+      <td className="p-2">
+        <input className={inputClass} value={form.name} onChange={(e) => handleChange("name", e.target.value)} />
+      </td>
+      <td className="p-2">
+        <input className={inputClass} type="number" step="0.01" value={form.price} onChange={(e) => handleChange("price", e.target.value)} />
+      </td>
+      <td className="p-2">
+        <input className={inputClass} type="number" value={form.stock} onChange={(e) => handleChange("stock", e.target.value)} />
+      </td>
+      <td className="p-2">
+        <select className={inputClass} value={form.brand} onChange={(e) => handleChange("brand", e.target.value)}>
+          <option value="">—</option>
+          {brands.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
+        </select>
+      </td>
+      <td className="p-2">
+        <select className={inputClass} value={form.category} onChange={(e) => handleChange("category", e.target.value)}>
+          <option value="">—</option>
+          {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+        </select>
+      </td>
+      <td className="p-2">
+        <input className={inputClass} value={form.model} onChange={(e) => handleChange("model", e.target.value)} />
+      </td>
+      <td className="p-2 text-right space-x-2 whitespace-nowrap">
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="px-3 py-1 text-sm rounded bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white"
+        >
+          {saving ? "Saving…" : "Save"}
+        </button>
+        <button
+          onClick={handleCancel}
+          className="px-3 py-1 text-sm rounded bg-gray-600 hover:bg-gray-500 text-white"
+        >
+          Cancel
+        </button>
+      </td>
+    </tr>
+  );
+};
 
 const OrderRow = ({ o, onMarkPaid, onStatus }) => (
   <tr className="border-t border-gray-700 align-top">
@@ -289,6 +390,17 @@ export default function Dashboard() {
       setAdMessage(err.response?.data?.message || "Upload failed");
     } finally {
       setAdLoading(false);
+    }
+  };
+
+  const handleUpdateProduct = async (id, updates) => {
+    if (!id) return;
+    try {
+      await API.put(`/product/${id}`, updates);
+      await loadProducts();
+    } catch (e) {
+      console.error(e);
+      throw e;
     }
   };
 
@@ -742,6 +854,7 @@ export default function Dashboard() {
                     <th className="p-2">Stock</th>
                     <th className="p-2">Brand</th>
                     <th className="p-2">Category</th>
+                    <th className="p-2">Model</th>
                     <th className="p-2 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -751,6 +864,9 @@ export default function Dashboard() {
                       key={p._id}
                       p={p}
                       onDelete={handleDeleteProduct}
+                      onUpdate={handleUpdateProduct}
+                      brands={brands}
+                      categories={categories}
                     />
                   ))}
                 </tbody>

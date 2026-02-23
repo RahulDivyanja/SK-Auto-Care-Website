@@ -197,6 +197,28 @@ export const getFilteredProducts = async (req, res) => {
   }
 };
 
+// Update a product by id
+export const updateProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!id) return res.status(400).json({ message: "Product id is required" });
+
+    const updates = {};
+    const allowed = ["name", "price", "stock", "brand", "category", "model", "year", "description", "images"];
+    for (const key of allowed) {
+      if (req.body[key] !== undefined) updates[key] = req.body[key];
+    }
+
+    const updated = await Product.findByIdAndUpdate(id, updates, { new: true })
+      .populate("brand category");
+    if (!updated) return res.status(404).json({ message: "Product not found" });
+    return res.json(updated);
+  } catch (error) {
+    console.error("Error updating product:", error);
+    return res.status(500).json({ error: "Failed to update product" });
+  }
+};
+
 // Delete a product by id
 export const deleteProduct = async (req, res) => {
   try {

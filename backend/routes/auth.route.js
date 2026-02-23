@@ -7,6 +7,7 @@ import {
   addCategory,
   addMultipleCategories,
   addProduct,
+  updateProduct,
   deleteProduct,
   getCategories,
   getBrands,
@@ -27,6 +28,7 @@ router.post("/categories/multiple", verifyAdmin, addMultipleCategories);
 router.get("/categories", getCategories);
 router.get("/brands", getBrands);
 router.post("/product", verifyAdmin, addProduct);
+router.put("/product/:id", verifyAdmin, updateProduct);
 router.delete("/product/:id", verifyAdmin, deleteProduct);
 router.get("/check", verifyToken, (req, res) => {
   res.status(200).json({ message: "Token is valid", admin: req.admin });
