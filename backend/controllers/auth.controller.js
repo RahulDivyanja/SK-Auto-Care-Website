@@ -121,7 +121,12 @@ export const getBrands = async (req, res) => {
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
-};  
+};
+
+const escapeRegex = (value) =>
+  String(value)
+    .trim()
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 
 // Get products by brand with optional search and category filter
@@ -154,17 +159,58 @@ export const getFilteredProducts = async (req, res) => {
     const conditions = {};
     if (brand) conditions.brand = brand._id;
     if (q) {
-      const safe = String(q)
+      const tokens = String(q)
         .trim()
-        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      conditions.name = new RegExp(safe, "i");
+        .split(/\s+/)
+        .filter(Boolean);
+
+      if (tokens.length) {
+        const searchClauses = await Promise.all(
+          tokens.map(async (token) => {
+            const safeToken = escapeRegex(token);
+            const tokenRegex = new RegExp(safeToken, "i");
+            const [matchingBrands, matchingCategories] = await Promise.all([
+              Brand.find({
+                $or: [{ name: tokenRegex }, { slug: token.toLowerCase() }],
+              })
+                .select("_id")
+                .lean(),
+              Category.find({ name: tokenRegex }).select("_id").lean(),
+            ]);
+
+            const orConditions = [
+              { name: tokenRegex },
+              { model: tokenRegex },
+              { description: tokenRegex },
+            ];
+
+            if (/^\d{4}$/.test(token)) {
+              orConditions.push({ year: parseInt(token, 10) });
+            }
+
+            if (matchingBrands.length) {
+              orConditions.push({
+                brand: { $in: matchingBrands.map((item) => item._id) },
+              });
+            }
+
+            if (matchingCategories.length) {
+              orConditions.push({
+                category: { $in: matchingCategories.map((item) => item._id) },
+              });
+            }
+
+            return { $or: orConditions };
+          })
+        );
+
+        conditions.$and = searchClauses;
+      }
     }
     if (category) {
       const cat = await Category.findOne({
         name: new RegExp(
-          `^${String(category)
-            .trim()
-            .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+          `^${escapeRegex(category)}$`,
           "i"
         ),
       });
@@ -172,7 +218,7 @@ export const getFilteredProducts = async (req, res) => {
     }
     // Optional model filter (string match)
     if (modelQuery) {
-      const safeModel = String(modelQuery).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const safeModel = escapeRegex(modelQuery);
       conditions.model = new RegExp(safeModel, "i");
     }
     // Optional year filter (number equality)

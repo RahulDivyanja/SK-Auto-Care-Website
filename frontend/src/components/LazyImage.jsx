@@ -17,7 +17,7 @@ export default function LazyImage({
   src,
   alt = "",
   className = "",
-  placeholder = "https://tenor.com/view/image-placeholder-gif-2761853289658880835",
+  placeholder = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'><rect width='600' height='600' fill='%23d1d5db'/><path d='M90 430l120-140 90 100 70-80 140 120H90z' fill='%239ca3af'/><circle cx='230' cy='210' r='42' fill='%239ca3af'/></svg>",
   rootMargin = "200px 0px",
   sizes,
   onLoad,

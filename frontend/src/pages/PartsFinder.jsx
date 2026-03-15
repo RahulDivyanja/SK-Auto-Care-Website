@@ -3,7 +3,7 @@ import { useSearchParams, useParams } from "react-router-dom";
 import brandData from "../assets/brandsData";
 import ProductCard from "../components/ProductCard";
 import { FiSearch, FiX } from "react-icons/fi";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import API from "../services/api";
 import { useNavigate } from "react-router-dom";
 import LazyImage from "../components/LazyImage";
@@ -15,7 +15,7 @@ const PartsFinder = () => {
   const navigate = useNavigate();
 
   // URL params
-  const initialBrand = brandName || searchParams.get("brand") || "Toyota";
+  const initialBrand = brandName || searchParams.get("brand") || "";
   const initialCategory = searchParams.get("category") || "";
   const initialQuery = searchParams.get("q") || "";
   const initialModel = searchParams.get("model") || "";
@@ -56,7 +56,7 @@ const PartsFinder = () => {
       setSelectedModel("");
       setSelectedYear("");
     }
-  }, [selectedBrand]);
+  }, [selectedBrand, selectedModel]);
 
   // Clear year when model is cleared
   useEffect(() => {
@@ -75,35 +75,38 @@ const PartsFinder = () => {
   }, [brandName]);
 
   // Build & sync URL params
-  const syncSearchParams = () => {
-    const params = {};
-    if (!brandName && selectedBrand) params.brand = selectedBrand;
-    if (selectedModel) params.model = selectedModel;
-    if (selectedYear) params.year = selectedYear;
-    if (categoryParam) params.category = categoryParam;
-    if (searchValue) params.q = searchValue;
-    setSearchParams(params, { replace: true });
-  };
+  const syncSearchParams = useCallback(
+    (overrides = {}) => {
+      const nextBrand = overrides.selectedBrand ?? selectedBrand;
+      const nextModel = overrides.selectedModel ?? selectedModel;
+      const nextYear = overrides.selectedYear ?? selectedYear;
+      const nextCategory = overrides.categoryParam ?? categoryParam;
+      const nextSearchValue = overrides.searchValue ?? searchValue;
+      const params = {};
+      if (!brandName && nextBrand) params.brand = nextBrand;
+      if (nextModel) params.model = nextModel;
+      if (nextYear) params.year = nextYear;
+      if (nextCategory) params.category = nextCategory;
+      if (nextSearchValue) params.q = nextSearchValue;
+      setSearchParams(params, { replace: true });
+    },
+    [brandName, categoryParam, searchValue, selectedBrand, selectedModel, selectedYear, setSearchParams]
+  );
 
   useEffect(() => {
     syncSearchParams();
-  }, [selectedBrand, selectedModel, selectedYear, categoryParam]);
+  }, [syncSearchParams]);
 
   // Fetch products
   useEffect(() => {
     const controller = new AbortController();
     const fetchData = async () => {
-      const apiBrand = brandName || selectedBrand;
-      if (!apiBrand) {
-        setProducts([]);
-        setLoading(false);
-        return;
-      }
       setLoading(true);
       setError(null);
       try {
-        const res = await API.get(`/brands/${encodeURIComponent(apiBrand)}`, {
+        const res = await API.get("/products", {
           params: {
+            brand: brandName || selectedBrand || undefined,
             q: searchValue || undefined,
             category: categoryParam || undefined,
             model: selectedModel || undefined,
@@ -133,9 +136,16 @@ const PartsFinder = () => {
 
   const updateFilter = (category) => setCategoryParam(category);
 
-  const handleSearch = () => syncSearchParams();
+  const handleSearch = () => {
+    const normalizedSearch = searchValue.trim();
+    setSearchValue(normalizedSearch);
+    syncSearchParams({ searchValue: normalizedSearch });
+  };
 
-  const handleClear = () => setSearchValue("");
+  const handleClear = () => {
+    setSearchValue("");
+    syncSearchParams({ searchValue: "" });
+  };
 
   const handleBuyNow = (product) => {
     navigate("/checkout", { state: { product: product } });
@@ -200,7 +210,7 @@ const PartsFinder = () => {
               onChange={(e) => setSearchValue(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") handleSearch(); }}
               className="w-full bg-gray-800 text-white text-base md:text-[16px] placeholder-gray-400 pl-4 pr-24 py-2.5 rounded-[8px] border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-600"
-              placeholder="Search by parts name..."
+              placeholder="Search parts, brands, models, or years"
             />
             <div className="absolute inset-y-0 right-1 flex items-center">
               <button
@@ -389,11 +399,7 @@ const PartsFinder = () => {
                 {error && (
                   <p className="text-red-400 text-center mb-2">{error}</p>
                 )}
-                {!selectedBrand ? (
-                  <p className="text-gray-300 text-center">
-                    Select a brand to view products.
-                  </p>
-                ) : loading ? (
+                {loading ? (
                   <div className="fixed inset-0 z-50 flex items-center justify-center">
                     <div
                       className="absolute inset-0 bg-black/50 backdrop-blur-sm"

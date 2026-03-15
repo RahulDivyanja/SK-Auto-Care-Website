@@ -1,9 +1,8 @@
 import axios from "axios";
+
+const configuredApiUrl = import.meta.env.VITE_API_URL;
 const API = axios.create({
-  baseURL:
-    import.meta.env.MODE === "production"
-      ? import.meta.env.VITE_API_URL
-      : "http://localhost:3000/api",
+  baseURL: configuredApiUrl || "http://localhost:3000/api",
 });
 
 // Ensure FormData requests are not JSON-stringified and allow the browser

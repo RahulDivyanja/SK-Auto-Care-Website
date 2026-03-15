@@ -9,9 +9,11 @@ const Searchbar = () => {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    const brand = query.trim();
-    if (!brand) return;
-    navigate(`/brands/${encodeURIComponent(brand.toLowerCase())}`);
+    const searchTerm = query.trim();
+    if (!searchTerm) return;
+
+    const params = new URLSearchParams({ q: searchTerm });
+    navigate(`/parts?${params.toString()}`);
   };
 
   return (
@@ -25,7 +27,7 @@ const Searchbar = () => {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search brand (e.g., Toyota, BMW)"
+          placeholder="Search parts, brands, models, or years"
           className="w-full bg-gradient-to-r from-gray-700 to-gray-800 text-white placeholder-gray-400 rounded-full px-4 py-1.5 focus:outline-none focus:ring-2 focus:ring-red-600 pr-11"
         />
         <button
