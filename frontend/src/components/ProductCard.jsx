@@ -8,27 +8,27 @@ const ProductCard = ({ product, onBuy }) => {
   const price = Number(product?.price || 0);
 
   return (
-    <li className="h-full border border-white/15 backdrop-blur-2xl bg-white/5 p-3 rounded-lg flex flex-col gap-3 hover:shadow-lg hover:bg-gray-700/60 transition duration-200 select-none">
+    <li className="h-full glass-surface-soft rounded-xl p-3 flex flex-col gap-3 hover:shadow-lg hover:bg-cyan-100/5 transition duration-200 select-none">
       <LazyImage
         src={product.images?.[0]}
         alt={title}
         sizes="(max-width: 1024px) 50vw, 25vw"
-        className="w-full aspect-square object-cover rounded-2xl bg-white/80"
+        className="w-full aspect-square object-cover rounded-2xl bg-slate-100/80"
       />
       <div className="flex-1 w-full flex flex-col gap-2">
-        <h3 className="text-lg font-semibold text-white truncate" title={title}>
+        <h3 className="text-lg font-semibold text-cyan-50 truncate" title={title}>
           {title}
         </h3>
-        <p className="text-gray-300 truncate" title={`${brandName} ${model}${year}`}>
+        <p className="text-cyan-100/75 truncate" title={`${brandName} ${model}${year}`}>
           {`${brandName} ${model}${year}`}
         </p>
-        <span className="text-amber-600">
+        <span className="text-emerald-300 font-semibold">
           ${price}
         </span>
       </div>
       <button
         onClick={onBuy}
-        className="mt-auto bg-[#FF9F1C] text-white font-bold py-2 px-3 rounded w-full hover:bg-[#E71D36] transition duration-200"
+        className="mt-auto liquid-button font-bold py-2 px-3 rounded w-full transition duration-200"
       >
         Buy Now!
       </button>

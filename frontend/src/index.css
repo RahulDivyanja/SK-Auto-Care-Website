@@ -1,3 +1,5 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -30,9 +32,90 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
   }
+
+  body {
+    font-family: "Outfit", sans-serif;
+    color: #eaf2ff;
+    background:
+      radial-gradient(800px 380px at 16% -10%, rgba(93, 199, 255, 0.26), transparent 60%),
+      radial-gradient(700px 360px at 84% 0%, rgba(0, 255, 194, 0.17), transparent 62%),
+      linear-gradient(160deg, #061329 0%, #081a34 44%, #091c3b 100%);
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Space Grotesk", sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+.liquid-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.liquid-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(720px 260px at 15% 0%, rgba(143, 223, 255, 0.19), transparent 68%),
+    radial-gradient(600px 240px at 85% 8%, rgba(120, 255, 218, 0.16), transparent 70%);
+  z-index: -1;
+}
+
+.glass-surface {
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(199, 233, 255, 0.28);
+  box-shadow: 0 20px 50px rgba(2, 12, 25, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.glass-surface-soft {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(201, 233, 252, 0.22);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+}
+
+.glass-input {
+  background: rgba(5, 20, 41, 0.58);
+  border: 1px solid rgba(190, 231, 255, 0.32);
+  color: #ecf7ff;
+}
+
+.glass-input::placeholder {
+  color: rgba(218, 236, 255, 0.66);
+}
+
+.glass-input:focus {
+  outline: none;
+  border-color: rgba(151, 230, 255, 0.78);
+  box-shadow: 0 0 0 3px rgba(114, 229, 255, 0.2);
+}
+
+.liquid-button {
+  background: linear-gradient(135deg, #06b6d4 0%, #14b8a6 50%, #22c55e 100%);
+  color: #01211f;
+  border: 1px solid rgba(169, 255, 241, 0.45);
+  box-shadow: 0 8px 24px rgba(19, 105, 116, 0.36);
+}
+
+.liquid-button:hover {
+  filter: brightness(1.06);
 }
 
 /* Custom sidebar scrollbar to ensure consistent appearance */

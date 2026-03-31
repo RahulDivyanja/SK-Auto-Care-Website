@@ -20,10 +20,10 @@ const App = () => {
     !location.pathname.startsWith("/cancel") &&
     !location.pathname.startsWith("/admin");
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col liquid-shell">
       <Toaster position="top-right" />
       {hideLayout && <Navbar />}
-      <main className="flex-1 ">
+      <main className="flex-1">
         <Routes>
           <Route path="/" element={<Homepage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

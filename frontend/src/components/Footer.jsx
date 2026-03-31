@@ -6,8 +6,8 @@ import { MdEmail } from "react-icons/md";
 
 const Footer = () => {
   return (
-    <div id="footer" className="bg-gray-800 text-white text-center p-4 rounded-t-2xl -mt-4 relative z-20">
-      <div className="grid grid-cols-2 md:grid-cols-4  lg:grid-cols-4 gap-4 justify-between">
+    <div id="footer" className="glass-surface text-cyan-50 text-center p-5 rounded-t-3xl relative z-20 border-t border-cyan-100/20">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4 justify-between">
         <div className="flex flex-col items-center ">
           <img
             src={logo}
@@ -15,7 +15,7 @@ const Footer = () => {
             className="h-12 w-auto mt-5 "
           />
 
-          <div className="flex flex-inline gap-2 md:gap-3 lg:gap-3  text-2xl ">
+          <div className="flex flex-inline gap-2 md:gap-3 lg:gap-3 text-2xl text-cyan-100">
             <a href="https://www.tiktok.com/@skautocare" target="_blank">
               <AiFillTikTok />
             </a>
@@ -37,36 +37,36 @@ const Footer = () => {
           <h4 className="font-bold mb-1">Customer Services</h4>
           <a
             href="https://www.facebook.com/skautocare"
-            className="hover:underline text-gray-400"
+            className="hover:underline text-cyan-100/70"
           >
             FAQs
           </a>
-          <p className="hover:underline text-gray-400">Shipping & Delivery</p>
-          <p className="hover:underline text-gray-400">Warranty Policy</p>
+          <p className="hover:underline text-cyan-100/70">Shipping & Delivery</p>
+          <p className="hover:underline text-cyan-100/70">Warranty Policy</p>
         </div>
         <div className="flex flex-col items-start">
           <h4 className="font-bold mb-1">Popular Categories</h4>
-          <p className="hover:underline text-gray-400">Engine Parts </p>
-          <p className="hover:underline text-gray-400">Brake Systems </p>
-          <p className="hover:underline text-gray-400">Tires & Wheels </p>
-          <p className="hover:underline text-gray-400 ">
+          <p className="hover:underline text-cyan-100/70">Engine Parts </p>
+          <p className="hover:underline text-cyan-100/70">Brake Systems </p>
+          <p className="hover:underline text-cyan-100/70">Tires & Wheels </p>
+          <p className="hover:underline text-cyan-100/70 ">
           Accessories
           </p>
         </div>
         <div className="flex flex-col items-start">
           <h4 className="font-bold mb-1">Contact Us</h4>
-          <a href="#" className="hover:underline text-gray-400">
+          <a href="#" className="hover:underline text-cyan-100/70">
             Phone
           </a>
-          <a href="#" className="hover:underline text-gray-400">
+          <a href="#" className="hover:underline text-cyan-100/70">
             Whatsapp
           </a>
-          <a href="#" className="hover:underline text-gray-400">
+          <a href="#" className="hover:underline text-cyan-100/70">
             Email support
           </a>
         </div>
       </div>
-      <div className="mt-4 text-sm">
+      <div className="mt-4 text-sm text-cyan-100/70">
         &copy; 2025 SK Auto Care. All rights reserved.
       </div>
     </div>

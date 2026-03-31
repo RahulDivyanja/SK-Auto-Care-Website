@@ -22,11 +22,11 @@ const Homepage = () => {
   return (
     <>
       <AdPopup />
-      <main>
+      <main className="liquid-shell">
         {/* clear fixed navbar */}
         <section
           id="home"
-          className="relative bg-gradient-to-r from-gray-900 via-gray-800 to-gray-700 text-white min-h-[auto] lg:min-h-screen overflow-hidden w-full z-0"
+          className="relative text-cyan-50 min-h-[auto] lg:min-h-screen overflow-hidden w-full z-0"
         >
           {/* <div className="absolute inset-0 z-0">
             <LiquidEther />
@@ -51,7 +51,7 @@ const Homepage = () => {
                 <h1 className=" text-2xl md:text-4xl lg:text-4xl font-extrabold leading-tight ">
                   Premium Auto Parts & Service for Your Vehicle
                 </h1>
-                <p className="mt-6 text-gray-300 max-w-xl lg:text-2xl z-20">
+                <p className="mt-6 text-cyan-100/80 max-w-xl lg:text-2xl z-20">
                   Fast delivery, trusted brands and expert support. Find parts
                   by model, brand or part number or contact our team for help.
                 </p>
@@ -65,13 +65,13 @@ const Homepage = () => {
                 <div className="mt-8 flex flex-wrap gap-3">
                   <a
                     href="/#brands"
-                    className="inline-block rounded-full bg-red-600 hover:bg-red-700 px-5 py-3 font-semibold"
+                    className="inline-block rounded-full liquid-button px-5 py-3 font-semibold"
                   >
                     Browse Brands
                   </a>
                   <a
                     href="/#footer"
-                    className="inline-block rounded-full bg-transparent border border-white/20 px-5 py-3 text-white/90 hover:bg-white/5"
+                    className="inline-block rounded-full glass-surface-soft px-5 py-3 text-cyan-50 hover:bg-cyan-100/10"
                   >
                     Get Support
                   </a>
@@ -175,16 +175,16 @@ const Homepage = () => {
         </section>
 
         {/* Brands grid */}
-        <section id="brands" className="bg-gray-950 pb-10 lg:p-10">
+        <section id="brands" className="pb-10 lg:p-10">
           <div className="container mx-auto px-4 py-12">
-            <h2 className="text-3xl font-bold mb-6 text-white">
+            <h2 className="text-3xl font-bold mb-6 text-cyan-50">
               Top Brands We Support
             </h2>
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-6">
               {brandData.map((brand) => (
                 <div
                   key={brand.id}
-                  className="bg-gray-900 rounded-lg p-6 text-center shadow transition-shadow hover:bg-gray-700"
+                  className="glass-surface-soft rounded-lg p-6 text-center shadow transition-shadow hover:bg-cyan-100/10"
                 >
                   <LazyImage
                     src={brand.image}
@@ -194,7 +194,7 @@ const Homepage = () => {
                   />
                   <button
                     onClick={() => handleBrandClick(brand.name)}
-                    className="mt-2 inline-block rounded-full bg-red-600 hover:bg-red-700 px-5 py-2 font-semibold text-white"
+                    className="mt-2 inline-block rounded-full liquid-button px-5 py-2 font-semibold"
                   >
                     <span>Explore</span>
                   </button>
@@ -207,7 +207,7 @@ const Homepage = () => {
         {/* About section */}
         <section
           id="about"
-          className="bg-gradient-to-b from-gray-950 to-gray-900 pb-20"
+          className="pb-20"
         >
           <div className="container mx-auto px-6">
             {/* Section header */}
@@ -215,10 +215,10 @@ const Homepage = () => {
               <span className="inline-block px-4 py-1.5 mb-4 text-sm font-medium text-red-400 bg-red-500/10 rounded-full border border-red-500/20">
                 Who We Are
               </span>
-              <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-6">
+                <h2 className="text-4xl md:text-5xl font-extrabold text-cyan-50 mb-6">
                 About SK Auto Care
               </h2>
-              <p className="text-gray-400 text-lg max-w-3xl mx-auto leading-relaxed">
+                <p className="text-cyan-100/75 text-lg max-w-3xl mx-auto leading-relaxed">
                 Your trusted partner for premium automotive parts and expert
                 service. We're dedicated to keeping your vehicle running at its
                 best with quality parts, competitive pricing, and unmatched
@@ -241,17 +241,17 @@ const Homepage = () => {
                       <div className=" flex items-center space-x-3 p-2">
                         {/* Icon Circle */}
                         <div className="flex-shrink-0">
-                          <div className="flex items-center justify-center w-12 h-12 rounded-full bg-slate-800 text-red-600 border border-slate-600 text-lg">
+                          <div className="flex items-center justify-center w-12 h-12 rounded-full bg-slate-800/70 text-cyan-200 border border-cyan-100/25 text-lg">
                             {feature.icon}
                           </div>
                         </div>
 
                         {/* Text Content */}
                         <div className="flex-1 min-w-0">
-                          <h3 className="text-base font-bold text-white truncate">
+                          <h3 className="text-base font-bold text-cyan-50 truncate">
                             {feature.title}
                           </h3>
-                          <p className="text-slate-400 text-xs line-clamp-2">
+                          <p className="text-cyan-100/70 text-xs line-clamp-2">
                             {feature.desc}
                           </p>
                         </div>
@@ -302,11 +302,11 @@ const Homepage = () => {
               </div>
 
               {/* Right: Stats + CTA */}
-              <div className="bg-gradient-to-br from-gray-800/80 to-gray-900/80 backdrop-blur-sm border border-gray-700/50 rounded-3xl p-8 lg:p-10">
-                <h3 className="text-2xl font-bold text-white mb-6">
+              <div className="glass-surface rounded-3xl p-8 lg:p-10">
+                <h3 className="text-2xl font-bold text-cyan-50 mb-6">
                   Trusted by Thousands of Vehicle Owners
                 </h3>
-                <p className="text-gray-400 mb-8 leading-relaxed">
+                <p className="text-cyan-100/75 mb-8 leading-relaxed">
                   With years of experience in the automotive industry, we've
                   built a reputation for excellence. Our commitment to quality
                   and customer satisfaction has made us a preferred choice for
@@ -315,27 +315,27 @@ const Homepage = () => {
 
                 {/* Stats row */}
                 <div className="grid grid-cols-3 gap-4 mb-8">
-                  <div className="text-center p-4 bg-gray-900/50 rounded-xl">
-                    <div className="text-3xl font-bold text-white mb-1">
+                  <div className="text-center p-4 bg-slate-900/35 rounded-xl border border-cyan-100/15">
+                    <div className="text-3xl font-bold text-cyan-50 mb-1">
                       10k+
                     </div>
-                    <div className="text-xs text-gray-500 uppercase tracking-wide">
+                    <div className="text-xs text-cyan-100/60 uppercase tracking-wide">
                       Parts Sold
                     </div>
                   </div>
-                  <div className="text-center p-4 bg-gray-900/50 rounded-xl">
-                    <div className="text-3xl font-bold text-white mb-1">
+                  <div className="text-center p-4 bg-slate-900/35 rounded-xl border border-cyan-100/15">
+                    <div className="text-3xl font-bold text-cyan-50 mb-1">
                       4.9★
                     </div>
-                    <div className="text-xs text-gray-500 uppercase tracking-wide">
+                    <div className="text-xs text-cyan-100/60 uppercase tracking-wide">
                       Rating
                     </div>
                   </div>
-                  <div className="text-center p-4 bg-gray-900/50 rounded-xl">
-                    <div className="text-3xl font-bold text-white mb-1">
+                  <div className="text-center p-4 bg-slate-900/35 rounded-xl border border-cyan-100/15">
+                    <div className="text-3xl font-bold text-cyan-50 mb-1">
                       5k+
                     </div>
-                    <div className="text-xs text-gray-500 uppercase tracking-wide">
+                    <div className="text-xs text-cyan-100/60 uppercase tracking-wide">
                       Customers
                     </div>
                   </div>
@@ -345,13 +345,13 @@ const Homepage = () => {
                 <div className="flex flex-col sm:flex-row gap-3">
                   <a
                     href="/contact"
-                    className="flex-1 text-center rounded-xl bg-red-600 hover:bg-red-700 px-6 py-3.5 font-semibold text-white transition-colors"
+                    className="flex-1 text-center rounded-xl liquid-button px-6 py-3.5 font-semibold transition-colors"
                   >
                     Get Support
                   </a>
                   <a
                     href="tel:+94770127459"
-                    className="flex-1 text-center rounded-xl bg-gray-700/50 hover:bg-gray-700 border border-gray-600 px-6 py-3.5 font-semibold text-white transition-colors"
+                    className="flex-1 text-center rounded-xl glass-surface-soft hover:bg-cyan-100/10 border border-cyan-100/20 px-6 py-3.5 font-semibold text-cyan-50 transition-colors"
                   >
                     📞 +94 770 127459
                   </a>

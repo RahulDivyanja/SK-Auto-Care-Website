@@ -152,11 +152,11 @@ const PartsFinder = () => {
   };
 
   return (
-    <div className="overflow-auto bg-gray-900 min-h-screen">
+    <div className="overflow-auto min-h-screen liquid-shell text-cyan-50">
       <div className="container mx-auto mt-25 px-4">
 
         {/* ═══════ Desktop Filter Bar ═══════ */}
-        <div className="hidden md:flex items-center gap-3 mb-6 w-full bg-gray-700/10 px-4 py-3 rounded-2xl">
+        <div className="hidden md:flex items-center gap-3 mb-6 w-full glass-surface-soft px-4 py-3 rounded-2xl">
           {/* Brand */}
           <select
             value={selectedBrand}
@@ -168,7 +168,7 @@ const PartsFinder = () => {
                 else navigate("/parts");
               }
             }}
-            className="flex-1 bg-gray-800 text-white text-base md:text-[16px] px-4 py-2.5 rounded-[8px] border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-600 appearance-none cursor-pointer"
+            className="flex-1 glass-input text-base md:text-[16px] px-4 py-2.5 rounded-[8px] appearance-none cursor-pointer"
           >
             <option value="">Select Brand</option>
             {brandData.map((b) => (
@@ -181,7 +181,7 @@ const PartsFinder = () => {
             disabled={!selectedBrand}
             value={selectedModel}
             onChange={(e) => setSelectedModel(e.target.value)}
-            className="flex-1 bg-gray-800 text-white text-base md:text-[16px] px-4 py-2.5 rounded-[8px] border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-600 appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 glass-input text-base md:text-[16px] px-4 py-2.5 rounded-[8px] appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <option value="">{selectedBrand ? "Select Model" : "Select Brand First"}</option>
             {availableModels.map((m) => (
@@ -194,7 +194,7 @@ const PartsFinder = () => {
             disabled={!selectedModel}
             value={selectedYear}
             onChange={(e) => setSelectedYear(e.target.value)}
-            className="flex-1 bg-gray-800 text-white text-base md:text-[16px] px-4 py-2.5 rounded-[8px] border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-600 appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 glass-input text-base md:text-[16px] px-4 py-2.5 rounded-[8px] appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <option value="">{selectedModel ? "Model Year" : "Select Model First"}</option>
             {yearOptions.map((y) => (
@@ -209,14 +209,14 @@ const PartsFinder = () => {
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") handleSearch(); }}
-              className="w-full bg-gray-800 text-white text-base md:text-[16px] placeholder-gray-400 pl-4 pr-24 py-2.5 rounded-[8px] border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-600"
+              className="w-full glass-input text-base md:text-[16px] pl-4 pr-24 py-2.5 rounded-[8px]"
               placeholder="Search parts, brands, models, or years"
             />
             <div className="absolute inset-y-0 right-1 flex items-center">
               <button
                 type="button"
                 onClick={handleSearch}
-                className="bg-[#E71D36] hover:bg-red-700 text-white font-semibold rounded-[6px] px-5 py-1.5 text-sm"
+                className="liquid-button font-semibold rounded-[6px] px-5 py-1.5 text-sm"
               >
                 Search
               </button>
@@ -229,7 +229,7 @@ const PartsFinder = () => {
           <button
             type="button"
             onClick={() => setShowSearchModal(true)}
-            className="w-full text-left text-sm text-gray-300 bg-gray-800/50 px-3 py-2 rounded flex items-center gap-2"
+            className="w-full text-left text-sm text-cyan-100/80 glass-surface-soft px-3 py-2 rounded flex items-center gap-2"
           >
             <FiSearch className="w-4 h-4" />
             <span>Search & Filters</span>
@@ -247,16 +247,16 @@ const PartsFinder = () => {
             <div
               role="dialog"
               aria-modal="true"
-              className="relative w-11/12 max-w-md mx-auto bg-gray-900 rounded shadow-lg p-4"
+              className="relative w-11/12 max-w-md mx-auto glass-surface rounded shadow-lg p-4"
             >
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-white text-lg font-semibold">
+                <h3 className="text-cyan-50 text-lg font-semibold">
                   Search parts & filters
                 </h3>
                 <button
                   onClick={() => setShowSearchModal(false)}
                   aria-label="Close search modal"
-                  className="text-gray-300 hover:text-white"
+                  className="text-cyan-100/80 hover:text-cyan-50"
                 >
                   <FiX className="w-5 h-5" />
                 </button>
@@ -277,7 +277,7 @@ const PartsFinder = () => {
                         else navigate("/parts");
                       }
                     }}
-                    className="w-full bg-gray-800 text-white px-3 py-2 rounded border border-gray-700"
+                    className="w-full glass-input px-3 py-2 rounded"
                   >
                     <option value="">All Brands</option>
                     {brandData.map((b) => (
@@ -294,7 +294,7 @@ const PartsFinder = () => {
                     disabled={!selectedBrand}
                     value={selectedModel}
                     onChange={(e) => setSelectedModel(e.target.value)}
-                    className="w-full bg-gray-800 text-white px-3 py-2 rounded border border-gray-700 disabled:opacity-50"
+                    className="w-full glass-input px-3 py-2 rounded disabled:opacity-50"
                   >
                     <option value="">{selectedBrand ? "Select Model" : "Select Brand First"}</option>
                     {availableModels.map((m) => (
@@ -311,7 +311,7 @@ const PartsFinder = () => {
                     disabled={!selectedModel}
                     value={selectedYear}
                     onChange={(e) => setSelectedYear(e.target.value)}
-                    className="w-full bg-gray-800 text-white px-3 py-2 rounded border border-gray-700 disabled:opacity-50"
+                    className="w-full glass-input px-3 py-2 rounded disabled:opacity-50"
                   >
                     <option value="">{selectedModel ? "Model Year" : "Select Model First"}</option>
                     {yearOptions.map((y) => (
@@ -324,7 +324,7 @@ const PartsFinder = () => {
                 <div>
                   <label htmlFor="mobile-search" className="sr-only">Search</label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-100/65">
                       <FiSearch className="w-4 h-4" />
                     </span>
                     <input
@@ -337,7 +337,7 @@ const PartsFinder = () => {
                           setShowSearchModal(false);
                         }
                       }}
-                      className="w-full pl-10 pr-3 py-2 rounded bg-gray-800 text-white border border-gray-700"
+                      className="w-full glass-input pl-10 pr-3 py-2 rounded"
                       placeholder="Search by parts, brand, or part number"
                     />
                   </div>
@@ -345,7 +345,7 @@ const PartsFinder = () => {
 
                 {/* Categories */}
                 <div>
-                  <h4 className="text-white font-medium mb-2">Categories</h4>
+                  <h4 className="text-cyan-50 font-medium mb-2">Categories</h4>
                   <div className="grid grid-cols-2 gap-2">
                     {categories.map((c) => (
                       <button
@@ -356,8 +356,8 @@ const PartsFinder = () => {
                         }}
                         className={`flex items-center gap-2 text-sm p-2 rounded text-left ${
                           categoryParam === c.name
-                            ? "border-l-3 border-blue-300 bg-linear-to-r from-blue-700/30 to-blue-700/10 text-white"
-                            : "bg-gray-800 text-gray-200 hover:bg-gray-700"
+                            ? "border-l-3 border-cyan-300 bg-linear-to-r from-cyan-500/30 to-cyan-500/10 text-cyan-50"
+                            : "glass-surface-soft text-cyan-100 hover:bg-cyan-100/10"
                         }`}
                       >
                         <img src={c.image} alt="" className="h-5 w-5 object-contain" />
@@ -371,7 +371,7 @@ const PartsFinder = () => {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleClear()}
-                    className="flex-1 bg-gray-700 text-white py-2 rounded"
+                    className="flex-1 glass-surface-soft text-cyan-50 py-2 rounded"
                   >
                     Clear
                   </button>
@@ -380,7 +380,7 @@ const PartsFinder = () => {
                       handleSearch();
                       setShowSearchModal(false);
                     }}
-                    className="flex-1 bg-[#E71D36] hover:bg-red-700 text-white py-2 rounded"
+                    className="flex-1 liquid-button py-2 rounded"
                   >
                     Search
                   </button>
@@ -395,9 +395,9 @@ const PartsFinder = () => {
           {/* Products */}
           <div className="col-span-3 order-2 md:order-2 lg:order-2">
             <div>
-              <div className="p-4 rounded-md shadow-md">
+              <div className="p-4 glass-surface-soft rounded-md shadow-md">
                 {error && (
-                  <p className="text-red-400 text-center mb-2">{error}</p>
+                  <p className="text-rose-300 text-center mb-2">{error}</p>
                 )}
                 {loading ? (
                   <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -408,19 +408,19 @@ const PartsFinder = () => {
                     <div
                       role="status"
                       aria-live="polite"
-                      className="relative z-10 w-full max-w-sm mx-4 bg-gray-800/95 text-white p-6 rounded-lg shadow-lg flex flex-col items-center gap-3"
+                      className="relative z-10 w-full max-w-sm mx-4 glass-surface text-cyan-50 p-6 rounded-lg shadow-lg flex flex-col items-center gap-3"
                     >
                       <ThreeDot color="#f59e0b" size="48px" />
                       <h3 className="text-lg font-semibold">
                         Loading your auto experience…
                       </h3>
-                      <p className="text-sm text-gray-300 text-center">
+                      <p className="text-sm text-cyan-100/70 text-center">
                         This may take a moment.
                       </p>
                     </div>
                   </div>
                 ) : products.length === 0 ? (
-                  <p className="text-gray-300 text-center">
+                  <p className="text-cyan-100/75 text-center">
                     No products found. Please adjust your search or filters.
                   </p>
                 ) : (
@@ -442,17 +442,17 @@ const PartsFinder = () => {
               <button
                 onClick={goPrev}
                 disabled={page <= 1}
-                className="px-3 py-1 rounded bg-gray-500 disabled:opacity-50"
+                className="px-3 py-1 rounded glass-surface-soft disabled:opacity-50"
               >
                 Prev
               </button>
-              <span className="text-gray-300">
+              <span className="text-cyan-100/80">
                 Page {page} of {pages}
               </span>
               <button
                 onClick={goNext}
                 disabled={page >= pages}
-                className="px-3 py-1 rounded bg-gray-500 disabled:opacity-50"
+                className="px-3 py-1 rounded glass-surface-soft disabled:opacity-50"
               >
                 Next
               </button>
@@ -460,11 +460,11 @@ const PartsFinder = () => {
           </div>
 
           {/* Category Sidebar */}
-          <aside className="sidebar hidden md:block col-span-1 order-1 md:order-1 lg:order-1 bg-gray-700/15 shadow-md mb-20 md:sticky md:top-20 md:h-[calc(100vh-6rem)] md:rounded-md">
-            <h2 className="sidebar-title sticky top-0 z-20 text-white text-[20px] font-bold p-4 bg-gray-800 select-none md:rounded-t">
+          <aside className="sidebar hidden md:block col-span-1 order-1 md:order-1 lg:order-1 glass-surface-soft shadow-md mb-20 md:sticky md:top-20 md:h-[calc(100vh-6rem)] md:rounded-md">
+            <h2 className="sidebar-title sticky top-0 z-20 text-cyan-50 text-[20px] font-bold p-4 glass-surface-soft select-none md:rounded-t">
               Select Your Part Category
             </h2>
-            <ul className="sidebar-list overflow-auto md:overflow-auto md:max-h-[calc(100vh-6rem-56px)] space-y-1 p-2 text-white scrollbar scrollbar-thin scrollbar-thumb-gray-500 scrollbar-thumb-rounded scrollbar-track-transparent">
+            <ul className="sidebar-list overflow-auto md:overflow-auto md:max-h-[calc(100vh-6rem-56px)] space-y-1 p-2 text-cyan-50 scrollbar scrollbar-thin scrollbar-thumb-gray-500 scrollbar-thumb-rounded scrollbar-track-transparent">
               {categories.map((category) => {
                 const active = categoryParam === category.name;
                 return (
@@ -472,8 +472,8 @@ const PartsFinder = () => {
                     key={category.name}
                     className={`flex items-center gap-3 p-2 rounded cursor-pointer text-[16px] md:text-[18px] font-semibold ${
                       active
-                        ? "border-l-3 border-blue-700 bg-linear-to-r from-blue-700/30 to-blue-700/10 text-white"
-                        : "hover:bg-gray-700"
+                        ? "border-l-3 border-cyan-400 bg-linear-to-r from-cyan-500/35 to-cyan-500/10 text-cyan-50"
+                        : "hover:bg-cyan-100/10"
                     }`}
                     onClick={() => updateFilter(category.name)}
                   >
