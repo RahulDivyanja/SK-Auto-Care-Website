@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken";
 import Ad from "../models/ads.model.js";
 import streamifier from "streamifier";
 import cloudinary from "../config/cloudinary.js";
+import Vehicle from "../models/vehicle.model.js";
 
 
 dotenv.config();
@@ -71,26 +72,57 @@ export const addMultipleCategories = async (req, res) => {
 
 export const addProduct = async (req, res) => {
   try {
-    const { name, brand, category, price, model, description, stock, images } =
-      req.body;
+    const { name, category, price, description, stock, images, vehicle } = req.body;
 
-    if (!name || !brand || !category || !price) {
-      return res
-        .status(400)
-        .json({ message: "Name, brand, category, and price are required" });
+    if (!name || !category || !price || !vehicle) {
+      return res.status(400).json({ 
+        message: "Name, category, price, and vehicle are required" 
+      });
     }
+
+    const { vehicleId, submodelId, year } = vehicle;
+    if (!vehicleId || !submodelId || !year) {
+      return res.status(400).json({ 
+        message: "Vehicle must include vehicleId, submodelId, and year" 
+      });
+    }
+
+    const vehicleDoc = await Vehicle.findById(vehicleId);
+    if (!vehicleDoc) {
+      return res.status(404).json({ message: "Vehicle not found" });
+    }
+
+    const submodel = vehicleDoc.submodels.find(
+      (sm) => sm._id.toString() === submodelId
+    );
+    if (!submodel) {
+      return res.status(404).json({ message: "Submodel not found in vehicle" });
+    }
+
+    if (!submodel.years.includes(year)) {
+      return res.status(400).json({ 
+        message: `Year ${year} not available for this submodel` 
+      });
+    }
+
     const newProduct = new Product({
       name,
-      brand,
       category,
       price,
-      model,
-      year: req.body.year || undefined,
       description,
       stock,
       images,
+      vehicle: {
+        vehicleId,
+        submodelId,
+        year,
+      },
+      brand: vehicleDoc.brand, 
     });
+
     await newProduct.save();
+    await newProduct.populate("category vehicle.vehicleId brand");
+    
     res.status(201).json(newProduct);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -133,7 +165,13 @@ const escapeRegex = (value) =>
 export const getFilteredProducts = async (req, res) => {
   try {
     const brandName = req.query.brand || req.params.brandName || undefined;
-    const { q, category, model: modelQuery, year: yearQuery } = req.query;
+    const {
+      q,
+      category,
+      model: modelQuery,
+      submodel: submodelQuery,
+      year: yearQuery,
+    } = req.query;
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
     const limit = Math.max(parseInt(req.query.limit, 10) || 20, 1);
     const skip = (page - 1) * limit;
@@ -158,6 +196,65 @@ export const getFilteredProducts = async (req, res) => {
 
     const conditions = {};
     if (brand) conditions.brand = brand._id;
+
+    let matchingVehicleIds = null;
+    let matchingSubmodelIds = null;
+
+    if (modelQuery) {
+      const safeModel = escapeRegex(modelQuery);
+      const vehicleMatches = await Vehicle.find(
+        brand
+          ? {
+              brand: brand._id,
+              modelName: new RegExp(`^${safeModel}$`, "i"),
+            }
+          : {
+              modelName: new RegExp(`^${safeModel}$`, "i"),
+            }
+      )
+        .select("_id submodels")
+        .lean();
+
+      matchingVehicleIds = vehicleMatches.map((item) => item._id);
+
+      if (submodelQuery) {
+        const safeSubmodel = escapeRegex(submodelQuery);
+        matchingSubmodelIds = vehicleMatches.flatMap((vehicle) =>
+          (vehicle.submodels || [])
+            .filter((submodel) =>
+              new RegExp(`^${safeSubmodel}$`, "i").test(submodel.submodelName)
+            )
+            .map((submodel) => submodel._id)
+        );
+      }
+    } else if (submodelQuery) {
+      const safeSubmodel = escapeRegex(submodelQuery);
+      const vehicleMatches = await Vehicle.find(
+        brand
+          ? { brand: brand._id }
+          : {}
+      )
+        .select("_id submodels")
+        .lean();
+
+      matchingVehicleIds = vehicleMatches.map((item) => item._id);
+      matchingSubmodelIds = vehicleMatches.flatMap((vehicle) =>
+        (vehicle.submodels || [])
+          .filter((submodel) =>
+            new RegExp(`^${safeSubmodel}$`, "i").test(submodel.submodelName)
+          )
+          .map((submodel) => submodel._id)
+      );
+    }
+
+    if (matchingVehicleIds && matchingVehicleIds.length) {
+      conditions["vehicle.vehicleId"] = { $in: matchingVehicleIds };
+    }
+
+    if (matchingSubmodelIds && matchingSubmodelIds.length) {
+      conditions["vehicle.submodelId"] = { $in: matchingSubmodelIds };
+    }
+
     if (q) {
       const tokens = String(q)
         .trim()
@@ -180,12 +277,11 @@ export const getFilteredProducts = async (req, res) => {
 
             const orConditions = [
               { name: tokenRegex },
-              { model: tokenRegex },
               { description: tokenRegex },
             ];
 
             if (/^\d{4}$/.test(token)) {
-              orConditions.push({ year: parseInt(token, 10) });
+              orConditions.push({ "vehicle.year": parseInt(token, 10) });
             }
 
             if (matchingBrands.length) {
@@ -216,22 +312,17 @@ export const getFilteredProducts = async (req, res) => {
       });
       if (cat) conditions.category = cat._id;
     }
-    // Optional model filter (string match)
-    if (modelQuery) {
-      const safeModel = escapeRegex(modelQuery);
-      conditions.model = new RegExp(safeModel, "i");
-    }
     // Optional year filter (number equality)
     if (yearQuery) {
       const y = parseInt(yearQuery, 10);
       if (!Number.isNaN(y)) {
-        conditions.year = y;
+        conditions["vehicle.year"] = y;
       }
     }
 
     const total = await Product.countDocuments(conditions);
     const products = await Product.find(conditions)
-      .populate("brand category")
+      .populate("brand category vehicle.vehicleId")
       .skip(skip)
       .limit(limit)
       .exec();
@@ -250,13 +341,33 @@ export const updateProduct = async (req, res) => {
     if (!id) return res.status(400).json({ message: "Product id is required" });
 
     const updates = {};
-    const allowed = ["name", "price", "stock", "brand", "category", "model", "year", "description", "images"];
+    const allowed = ["name", "price", "stock", "category", "description", "images", "vehicle"];
+    
     for (const key of allowed) {
-      if (req.body[key] !== undefined) updates[key] = req.body[key];
+      if (req.body[key] !== undefined) {
+        if (key === "vehicle") {
+          // Validate vehicle if being updated
+          const { vehicleId, submodelId, year } = req.body.vehicle;
+          const vehicleDoc = await Vehicle.findById(vehicleId);
+          if (!vehicleDoc) {
+            return res.status(404).json({ message: "Vehicle not found" });
+          }
+          const submodel = vehicleDoc.submodels.find(
+            (sm) => sm._id.toString() === submodelId
+          );
+          if (!submodel || !submodel.years.includes(year)) {
+            return res.status(400).json({ message: "Invalid vehicle/submodel/year combination" });
+          }
+        }
+        updates[key] = req.body[key];
+      }
     }
 
+    // Remove old fields
+    updates.$unset = { model: 1, year: 1 };
+
     const updated = await Product.findByIdAndUpdate(id, updates, { new: true })
-      .populate("brand category");
+      .populate("category vehicle.vehicleId brand");
     if (!updated) return res.status(404).json({ message: "Product not found" });
     return res.json(updated);
   } catch (error) {
