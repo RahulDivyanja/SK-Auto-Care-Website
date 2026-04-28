@@ -283,7 +283,7 @@ const PartsFinder = () => {
 
   return (
     <div className="overflow-x-hidden bg-gray-900 min-h-screen">
-      <div className="container mx-auto mt-25 px-4">
+      <div className="container mx-auto px-4 pt-24 md:pt-28">
 
         {/* ═══════ Desktop Filter Bar ═══════ */}
         <div className="hidden md:flex items-center gap-3 mb-6 w-full bg-gray-700/10 px-4 py-3 rounded-2xl">
@@ -633,7 +633,7 @@ const PartsFinder = () => {
         )}
 
         {/* ═══════ Main Content ═══════ */}
-        <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-4 items-start mb-30 md:h-screen">
+        <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-4 items-start mb-24 md:mb-28">
           {/* Products */}
           <div className="col-span-3 order-2 md:order-2 lg:order-2">
             <div>
