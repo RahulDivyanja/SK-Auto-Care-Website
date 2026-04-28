@@ -1,6 +1,5 @@
 import categories from "../assets/Categories";
 import { useSearchParams, useParams } from "react-router-dom";
-import brandData from "../assets/brandsData";
 import ProductCard from "../components/ProductCard";
 import { FiSearch, FiX } from "react-icons/fi";
 import { useState, useEffect, useCallback } from "react";
@@ -19,13 +18,25 @@ const PartsFinder = () => {
   const initialCategory = searchParams.get("category") || "";
   const initialQuery = searchParams.get("q") || "";
   const initialModel = searchParams.get("model") || "";
+  const initialSubmodel = searchParams.get("submodel") || "";
   const initialYear = searchParams.get("year") || "";
 
-  // local state
-  const [selectedBrand, setSelectedBrand] = useState(initialBrand);
+  // Database state
+  const [brands, setBrands] = useState([]);
+  const [brandsLoading, setBrandsLoading] = useState(true);
+  const [brandsError, setBrandsError] = useState(null);
+  const [vehicles, setVehicles] = useState([]);
+  const [submodels, setSubmodels] = useState([]);
+  const [yearOptions, setYearOptions] = useState([]);
+  
+  // Filter state
+  const [selectedBrand, setSelectedBrand] = useState("");
+  const [selectedVehicleId, setSelectedVehicleId] = useState("");
   const [selectedModel, setSelectedModel] = useState(initialModel);
+  const [selectedSubmodel, setSelectedSubmodel] = useState(initialSubmodel);
   const [selectedYear, setSelectedYear] = useState(initialYear);
-  const [availableModels, setAvailableModels] = useState([]);
+  
+  // UI state
   const [categoryParam, setCategoryParam] = useState(initialCategory);
   const [searchValue, setSearchValue] = useState(initialQuery);
   const [showSearchModal, setShowSearchModal] = useState(false);
@@ -36,66 +47,172 @@ const PartsFinder = () => {
   const [pages, setPages] = useState(1);
   const limit = 12;
 
-  // Year options
-  const currentYear = new Date().getFullYear();
-  const yearOptions = [];
-  for (let y = currentYear; y >= 1990; y--) yearOptions.push(y);
+  // Load all brands on mount - ONLY ONCE
+  useEffect(() => {
+    const loadBrands = async () => {
+      setBrandsLoading(true);
+      setBrandsError(null);
+      try {
+        const res = await API.get("/brands");
+        
+        const payload = res.data;
+        const brandsList = Array.isArray(payload) ? payload : Array.isArray(payload.brands) ? payload.brands : [];
+        setBrands(brandsList);
+      } catch (err) {
+        console.error("Error loading brands:", err);
+        setBrandsError(err.message || "Failed to load brands");
+      } finally {
+        setBrandsLoading(false);
+      }
+    };
+    loadBrands();
+  }, []);
 
-  // Cascading: brand → models, reset model/year
+  // Sync brand from URL params when brands are loaded
+  useEffect(() => {
+    if(brandsLoading) return;
+
+    if (brands.length === 0) {
+      return;
+    };
+
+    // If brandName from URL, find matching brand ID
+    if (brandName) {
+      const matchedBrand = brands.find(b => b.name === brandName);
+      if (matchedBrand) {
+        setSelectedBrand(matchedBrand._id);
+      }
+    } else if (initialBrand) {
+      // If initialBrand from query param, try to find it
+      const matchedBrand = brands.find(b => b._id === initialBrand || b.name === initialBrand);
+      if (matchedBrand) {
+        setSelectedBrand(matchedBrand._id);
+      }
+    }
+  }, [brands, brandName, initialBrand, brandsLoading]);
+
+  // Load vehicles when brand is selected
   useEffect(() => {
     if (!selectedBrand) {
-      setAvailableModels([]);
+      setVehicles([]);
       setSelectedModel("");
+      setSelectedVehicleId("");
+      setSubmodels([]);
+      setSelectedSubmodel("");
+      setYearOptions([]);
       setSelectedYear("");
       return;
     }
-    const brand = brandData.find((b) => b.name === selectedBrand);
-    const models = brand?.models || [];
-    setAvailableModels(models);
-    if (!models.includes(selectedModel)) {
-      setSelectedModel("");
-      setSelectedYear("");
-    }
-  }, [selectedBrand, selectedModel]);
+    
+    const loadVehicles = async () => {
+      try {
+        const res = await API.get(`/brands/${selectedBrand}/models`);
+        const vehiclesList = Array.isArray(res.data) ? res.data : [];
+        setVehicles(vehiclesList);
+        
+        // If initialModel exists, find matching vehicle
+        if (initialModel) {
+          const matchingVehicle = vehiclesList.find(v => v.modelName === initialModel);
+          if (matchingVehicle) {
+            setSelectedModel(initialModel);
+            setSelectedVehicleId(matchingVehicle._id);
+          } else {
+            setSelectedModel("");
+            setSelectedVehicleId("");
+          }
+        } else {
+          setSelectedModel("");
+          setSelectedVehicleId("");
+        }
+        setSubmodels([]);
+        setSelectedSubmodel("");
+        setYearOptions([]);
+        setSelectedYear("");
+      } catch (err) {
+        console.error("Error loading vehicles:", err);
+      }
+    };
+    
+    loadVehicles();
+  }, [selectedBrand, initialModel]);
 
-  // Clear year when model is cleared
+  // Load submodels when vehicle is selected
   useEffect(() => {
-    if (!selectedModel) setSelectedYear("");
-  }, [selectedModel]);
+    if (!selectedVehicleId) {
+      setSubmodels([]);
+      setSelectedSubmodel("");
+      setYearOptions([]);
+      setSelectedYear("");
+      return;
+    }
+    
+    const loadSubmodels = async () => {
+      try {
+        const res = await API.get(`/vehicles/${selectedVehicleId}/submodels`);
+        const submodelsList = Array.isArray(res.data) ? res.data : [];
+        setSubmodels(submodelsList);
+        
+        // If initialSubmodel exists, find matching submodel
+        if (initialSubmodel) {
+          const matchingSubmodel = submodelsList.find(s => s.submodelName === initialSubmodel);
+          if (matchingSubmodel) {
+            setSelectedSubmodel(initialSubmodel);
+            setYearOptions(matchingSubmodel.years || []);
+          } else {
+            setSelectedSubmodel("");
+            setYearOptions([]);
+            setSelectedYear("");
+          }
+        } else {
+          setSelectedSubmodel("");
+          setYearOptions([]);
+          setSelectedYear("");
+        }
+      } catch (err) {
+        console.error("Error loading submodels:", err);
+      }
+    };
+    
+    loadSubmodels();
+  }, [selectedVehicleId, initialSubmodel]);
+
+  // Handle initial year from URL param
+  useEffect(() => {
+    if (initialYear && yearOptions.length > 0) {
+      if (yearOptions.includes(parseInt(initialYear))) {
+        setSelectedYear(initialYear);
+      } else {
+        setSelectedYear("");
+      }
+    }
+  }, [yearOptions, initialYear]);
 
   // Reset page on filter changes
   useEffect(() => {
     setPage(1);
-  }, [brandName, selectedBrand, selectedModel, selectedYear, categoryParam, searchValue]);
+  }, [selectedBrand, selectedModel, selectedSubmodel, selectedYear, categoryParam, searchValue]);
 
-  // Sync brand from path param
-  useEffect(() => {
-    if (!brandName) return;
-    setSelectedBrand(brandName);
-  }, [brandName]);
-
-  // Build & sync URL params
-  const syncSearchParams = useCallback(
-    (overrides = {}) => {
-      const nextBrand = overrides.selectedBrand ?? selectedBrand;
-      const nextModel = overrides.selectedModel ?? selectedModel;
-      const nextYear = overrides.selectedYear ?? selectedYear;
-      const nextCategory = overrides.categoryParam ?? categoryParam;
-      const nextSearchValue = overrides.searchValue ?? searchValue;
-      const params = {};
-      if (!brandName && nextBrand) params.brand = nextBrand;
-      if (nextModel) params.model = nextModel;
-      if (nextYear) params.year = nextYear;
-      if (nextCategory) params.category = nextCategory;
-      if (nextSearchValue) params.q = nextSearchValue;
-      setSearchParams(params, { replace: true });
-    },
-    [brandName, categoryParam, searchValue, selectedBrand, selectedModel, selectedYear, setSearchParams]
-  );
-
-  useEffect(() => {
-    syncSearchParams();
-  }, [syncSearchParams]);
+  // Sync URL params when filters change (only after initial load)
+  const syncSearchParams = useCallback((overrides = {}) => {
+    const nextBrand = overrides.selectedBrand ?? selectedBrand;
+    const nextModel = overrides.selectedModel ?? selectedModel;
+    const nextSubmodel = overrides.selectedSubmodel ?? selectedSubmodel;
+    const nextYear = overrides.selectedYear ?? selectedYear;
+    const nextCategory = overrides.categoryParam ?? categoryParam;
+    const nextSearchValue = overrides.searchValue ?? searchValue;
+    
+    const params = {};
+    if (!brandName && nextBrand) {
+      const brandObj = brands.find(b => b._id === nextBrand);
+      params.brand = brandObj?.name || nextBrand;
+    }
+    if (nextModel) params.model = nextModel;
+    if (nextSubmodel) params.submodel = nextSubmodel;
+    if (nextYear) params.year = nextYear;
+    if (nextCategory) params.category = nextCategory;
+    if (nextSearchValue) params.q = nextSearchValue;
+    setSearchParams(params, { replace: true });
+  }, [brandName, brands, categoryParam, searchValue, selectedBrand, selectedModel, selectedSubmodel, selectedYear, setSearchParams]);
 
   // Fetch products
   useEffect(() => {
@@ -104,12 +221,20 @@ const PartsFinder = () => {
       setLoading(true);
       setError(null);
       try {
+        // Get brand name from brandName param or selected brand
+        let brandNameForQuery = brandName;
+        if (!brandNameForQuery && selectedBrand) {
+          const brandObj = brands.find(b => b._id === selectedBrand);
+          brandNameForQuery = brandObj?.name;
+        }
+
         const res = await API.get("/products", {
           params: {
-            brand: brandName || selectedBrand || undefined,
+            brand: brandNameForQuery || undefined,
             q: searchValue || undefined,
             category: categoryParam || undefined,
             model: selectedModel || undefined,
+            submodel: selectedSubmodel || undefined,
             year: selectedYear || undefined,
             page,
             limit,
@@ -129,12 +254,17 @@ const PartsFinder = () => {
     };
     fetchData();
     return () => controller.abort();
-  }, [brandName, selectedBrand, selectedModel, selectedYear, searchValue, categoryParam, page]);
+  }, [brandName, selectedBrand, selectedModel, selectedSubmodel, selectedYear, searchValue, categoryParam, page, brands]);
 
   const goPrev = () => setPage((p) => Math.max(1, p - 1));
   const goNext = () => setPage((p) => Math.min(pages, p + 1));
 
-  const updateFilter = (category) => setCategoryParam(category);
+  // Update category filter and sync URL params
+  const updateFilterAndSync = (category) => {
+    setCategoryParam(category);
+    // sync immediately using override to avoid waiting for state update
+    syncSearchParams({ categoryParam: category });
+  };
 
   const handleSearch = () => {
     const normalizedSearch = searchValue.trim();
@@ -152,7 +282,7 @@ const PartsFinder = () => {
   };
 
   return (
-    <div className="overflow-auto bg-gray-900 min-h-screen">
+    <div className="overflow-x-hidden bg-gray-900 min-h-screen">
       <div className="container mx-auto mt-25 px-4">
 
         {/* ═══════ Desktop Filter Bar ═══════ */}
@@ -161,42 +291,97 @@ const PartsFinder = () => {
           <select
             value={selectedBrand}
             onChange={(e) => {
-              const b = e.target.value;
-              setSelectedBrand(b);
-              if (brandName) {
-                if (b) navigate(`/brands/${encodeURIComponent(b)}`);
-                else navigate("/parts");
+              const brandId = e.target.value;
+              setSelectedBrand(brandId);
+              
+              // Navigate to brand page or sync params
+              if (brandId) {
+                const brandObj = brands.find(b => b._id === brandId);
+                if (brandObj) {
+                  if (brandName) {
+                    navigate(`/brands/${encodeURIComponent(brandObj.name)}`);
+                  } else {
+                    syncSearchParams({ selectedBrand: brandId });
+                  }
+                }
               }
             }}
-            className="flex-1 bg-gray-800 text-white text-base md:text-[16px] px-4 py-2.5 rounded-[8px] border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-600 appearance-none cursor-pointer"
+            disabled={brandsLoading || brandsError}
+            className="flex-1 bg-gray-800 text-white text-base md:text-[16px] px-4 py-2.5 rounded-[8px] border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-600 appearance-none cursor-pointer disabled:opacity-50"
           >
-            <option value="">Select Brand</option>
-            {brandData.map((b) => (
-              <option key={b.id} value={b.name}>{b.name}</option>
+            <option value="">
+              {brandsLoading ? "Loading Brands..." : brandsError ? "Error Loading" : brands.length === 0 ? "No Brands" : "Select Brand"}
+            </option>
+            {brands.map((b) => (
+              <option key={b._id} value={b._id}>{b.name}</option>
             ))}
           </select>
 
           {/* Model */}
           <select
-            disabled={!selectedBrand}
-            value={selectedModel}
-            onChange={(e) => setSelectedModel(e.target.value)}
+            disabled={!selectedBrand || vehicles.length === 0}
+            value={selectedVehicleId}
+            onChange={(e) => {
+              const vehicleId = e.target.value;
+              setSelectedVehicleId(vehicleId);
+              const vehicle = vehicles.find((v) => v._id === vehicleId);
+              if (vehicle) {
+                setSelectedModel(vehicle.modelName);
+                setSubmodels([]);
+                setSelectedSubmodel("");
+                setYearOptions([]);
+                setSelectedYear("");
+                syncSearchParams({ selectedModel: vehicle.modelName });
+              } else {
+                setSelectedModel("");
+                syncSearchParams({ selectedModel: "" });
+              }
+            }}
             className="flex-1 bg-gray-800 text-white text-base md:text-[16px] px-4 py-2.5 rounded-[8px] border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-600 appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <option value="">{selectedBrand ? "Select Model" : "Select Brand First"}</option>
-            {availableModels.map((m) => (
-              <option key={m} value={m}>{m}</option>
+            {vehicles.map((v) => (
+              <option key={v._id} value={v._id}>{v.modelName}</option>
+            ))}
+          </select>
+
+          {/* Submodel */}
+          <select
+            disabled={!selectedModel || submodels.length === 0}
+            value={selectedSubmodel}
+            onChange={(e) => {
+              const submodelName = e.target.value;
+              setSelectedSubmodel(submodelName);
+              const submodelObj = submodels.find(s => s.submodelName === submodelName);
+              if (submodelObj) {
+                setYearOptions(submodelObj.years || []);
+                setSelectedYear("");
+              } else {
+                setYearOptions([]);
+                setSelectedYear("");
+              }
+              syncSearchParams({ selectedSubmodel: submodelName });
+            }}
+            className="flex-1 bg-gray-800 text-white text-base md:text-[16px] px-4 py-2.5 rounded-[8px] border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-600 appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <option value="">{selectedModel ? "Select Submodel" : "Select Model First"}</option>
+            {submodels.map((s) => (
+              <option key={s._id} value={s.submodelName}>{s.submodelName}</option>
             ))}
           </select>
 
           {/* Year */}
           <select
-            disabled={!selectedModel}
+            disabled={!selectedSubmodel || yearOptions.length === 0}
             value={selectedYear}
-            onChange={(e) => setSelectedYear(e.target.value)}
+            onChange={(e) => {
+              const year = e.target.value;
+              setSelectedYear(year);
+              syncSearchParams({ selectedYear: year });
+            }}
             className="flex-1 bg-gray-800 text-white text-base md:text-[16px] px-4 py-2.5 rounded-[8px] border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-600 appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <option value="">{selectedModel ? "Model Year" : "Select Model First"}</option>
+            <option value="">{selectedSubmodel ? "Select Year" : "Select Submodel First"}</option>
             {yearOptions.map((y) => (
               <option key={y} value={y}>{y}</option>
             ))}
@@ -270,18 +455,27 @@ const PartsFinder = () => {
                     id="mobile-brand"
                     value={selectedBrand}
                     onChange={(e) => {
-                      const val = e.target.value;
-                      setSelectedBrand(val);
-                      if (brandName) {
-                        if (val) navigate(`/brands/${encodeURIComponent(val)}`);
-                        else navigate("/parts");
+                      const brandId = e.target.value;
+                      setSelectedBrand(brandId);
+                      if (brandId) {
+                        const brandObj = brands.find(b => b._id === brandId);
+                        if (brandObj) {
+                          if (brandName) {
+                            navigate(`/brands/${encodeURIComponent(brandObj.name)}`);
+                          } else {
+                            syncSearchParams({ selectedBrand: brandId });
+                          }
+                        }
                       }
                     }}
-                    className="w-full bg-gray-800 text-white px-3 py-2 rounded border border-gray-700"
+                    disabled={brandsLoading || brandsError}
+                    className="w-full bg-gray-800 text-white px-3 py-2 rounded border border-gray-700 disabled:opacity-50"
                   >
-                    <option value="">All Brands</option>
-                    {brandData.map((b) => (
-                      <option key={b.id} value={b.name}>{b.name}</option>
+                    <option value="">
+                      {brandsLoading ? "Loading..." : brandsError ? "Error Loading" : brands.length === 0 ? "No Brands" : "All Brands"}
+                    </option>
+                    {brands.map((b) => (
+                      <option key={b._id} value={b._id}>{b.name}</option>
                     ))}
                   </select>
                 </div>
@@ -291,14 +485,58 @@ const PartsFinder = () => {
                   <label htmlFor="mobile-model" className="sr-only">Model</label>
                   <select
                     id="mobile-model"
-                    disabled={!selectedBrand}
-                    value={selectedModel}
-                    onChange={(e) => setSelectedModel(e.target.value)}
+                    disabled={!selectedBrand || vehicles.length === 0}
+                    value={selectedVehicleId}
+                    onChange={(e) => {
+                      const vehicleId = e.target.value;
+                      setSelectedVehicleId(vehicleId);
+                      const vehicle = vehicles.find((v) => v._id === vehicleId);
+                      if (vehicle) {
+                        setSelectedModel(vehicle.modelName);
+                        setSubmodels([]);
+                        setSelectedSubmodel("");
+                        setYearOptions([]);
+                        setSelectedYear("");
+                        syncSearchParams({ selectedModel: vehicle.modelName });
+                      } else {
+                        setSelectedModel("");
+                        syncSearchParams({ selectedModel: "" });
+                      }
+                    }}
                     className="w-full bg-gray-800 text-white px-3 py-2 rounded border border-gray-700 disabled:opacity-50"
                   >
                     <option value="">{selectedBrand ? "Select Model" : "Select Brand First"}</option>
-                    {availableModels.map((m) => (
-                      <option key={m} value={m}>{m}</option>
+                    {vehicles.map((v) => (
+                      <option key={v._id} value={v._id}>{v.modelName}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Submodel */}
+                <div>
+                  <label htmlFor="mobile-submodel" className="sr-only">Submodel</label>
+                  <select
+                    id="mobile-submodel"
+                    disabled={!selectedModel || submodels.length === 0}
+                    value={selectedSubmodel}
+                    onChange={(e) => {
+                      const submodelName = e.target.value;
+                      setSelectedSubmodel(submodelName);
+                      const submodelObj = submodels.find(s => s.submodelName === submodelName);
+                      if (submodelObj) {
+                        setYearOptions(submodelObj.years || []);
+                        setSelectedYear("");
+                      } else {
+                        setYearOptions([]);
+                        setSelectedYear("");
+                      }
+                      syncSearchParams({ selectedSubmodel: submodelName });
+                    }}
+                    className="w-full bg-gray-800 text-white px-3 py-2 rounded border border-gray-700 disabled:opacity-50"
+                  >
+                    <option value="">{selectedModel ? "Select Submodel" : "Select Model First"}</option>
+                    {submodels.map((s) => (
+                      <option key={s._id} value={s.submodelName}>{s.submodelName}</option>
                     ))}
                   </select>
                 </div>
@@ -308,12 +546,16 @@ const PartsFinder = () => {
                   <label htmlFor="mobile-year" className="sr-only">Year</label>
                   <select
                     id="mobile-year"
-                    disabled={!selectedModel}
+                    disabled={!selectedSubmodel || yearOptions.length === 0}
                     value={selectedYear}
-                    onChange={(e) => setSelectedYear(e.target.value)}
+                    onChange={(e) => {
+                      const year = e.target.value;
+                      setSelectedYear(year);
+                      syncSearchParams({ selectedYear: year });
+                    }}
                     className="w-full bg-gray-800 text-white px-3 py-2 rounded border border-gray-700 disabled:opacity-50"
                   >
-                    <option value="">{selectedModel ? "Model Year" : "Select Model First"}</option>
+                    <option value="">{selectedSubmodel ? "Select Year" : "Select Submodel First"}</option>
                     {yearOptions.map((y) => (
                       <option key={y} value={y}>{y}</option>
                     ))}
@@ -351,7 +593,7 @@ const PartsFinder = () => {
                       <button
                         key={c.name}
                         onClick={() => {
-                          updateFilter(c.name);
+                          updateFilterAndSync(c.name);
                           setShowSearchModal(false);
                         }}
                         className={`flex items-center gap-2 text-sm p-2 rounded text-left ${
@@ -475,7 +717,7 @@ const PartsFinder = () => {
                         ? "border-l-3 border-blue-700 bg-linear-to-r from-blue-700/30 to-blue-700/10 text-white"
                         : "hover:bg-gray-700"
                     }`}
-                    onClick={() => updateFilter(category.name)}
+                    onClick={() => updateFilterAndSync(category.name)}
                   >
                     <LazyImage
                       src={category.image}
