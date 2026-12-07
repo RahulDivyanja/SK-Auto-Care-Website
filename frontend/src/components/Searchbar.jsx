@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiSearch } from "react-icons/fi";
+import { Search } from "lucide-react";
 
-// Site-wide search bar: on submit, navigate to /brands/:brandName
 const Searchbar = () => {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -17,25 +16,25 @@ const Searchbar = () => {
   };
 
   return (
-    <form onSubmit={onSubmit} className="w-full max-w-md">
+    <form onSubmit={onSubmit} className="w-full max-w-xl">
       <label htmlFor="site-search" className="sr-only">
-        Search
+        Search parts, brands, models, or years
       </label>
-      <div className="relative">
+      <div className="relative flex items-center">
+        <Search className="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none" />
         <input
           id="site-search"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search parts, brands, models, or years"
-          className="w-full bg-gradient-to-r from-gray-700 to-gray-800 text-white placeholder-gray-400 rounded-full px-4 py-1.5 focus:outline-none focus:ring-2 focus:ring-red-600 pr-11"
+          placeholder="Search by part name, brand, model, or year..."
+          className="w-full bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 border border-slate-300 dark:border-slate-700 rounded-xl pl-11 pr-28 py-3 text-sm shadow-xs focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
         />
         <button
           type="submit"
-          className="absolute right-1 top-1/2 -translate-y-1/2 bg-red-600 hover:bg-red-700 text-white rounded-full p-2.5 shadow"
-          aria-label="Submit search"
+          className="absolute right-1.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg px-4 py-2 transition-colors"
         >
-          <FiSearch />
+          Search
         </button>
       </div>
     </form>
