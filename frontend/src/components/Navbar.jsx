@@ -41,7 +41,7 @@ export const Navbar = () => {
         showHeader ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      <div className="container mx-auto flex items-center justify-between px-4 sm:px-6 h-16">
+      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 h-16">
         {/* Left: Logo */}
         <Link to="/" className="flex items-center gap-2 shrink-0">
           <img

@@ -45,7 +45,7 @@ const Homepage = () => {
           id="home"
           className="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 pt-24 pb-12 md:pt-28 md:pb-16"
         >
-          <div className="container mx-auto px-4 sm:px-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
               {/* Left: Headline, Search & CTAs */}
               <div className="lg:col-span-7 flex flex-col items-start">
@@ -55,7 +55,7 @@ const Homepage = () => {
 
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
                   Quality Auto Parts Built for{" "}
-                  <span className="text-red-600 dark:text-red-500">
+                  <span className="text-red-600 dark:text-red-500 whitespace-nowrap">
                     Every Mile
                   </span>
                 </h1>
@@ -133,7 +133,7 @@ const Homepage = () => {
 
         {/* Brand Logo Strip */}
         <section className="bg-gray-100 dark:bg-slate-950 border-b border-gray-200 dark:border-slate-800 py-5 transition-colors duration-200">
-          <div className="container mx-auto px-4 sm:px-6">
+          <div className="w-full">
             <div className="relative h-16 overflow-hidden [&_img]:drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] dark:[&_img]:drop-shadow-none">
               <LogoLoop
                 logos={logosMemo}
@@ -153,7 +153,7 @@ const Homepage = () => {
 
         {/* Shop by Category */}
         <section id="categories" className="py-14 md:py-16">
-          <div className="container mx-auto px-4 sm:px-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
               <div>
                 <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
@@ -202,7 +202,7 @@ const Homepage = () => {
           id="brands"
           className="py-14 md:py-16 bg-white dark:bg-slate-900/40 border-y border-slate-200 dark:border-slate-800"
         >
-          <div className="container mx-auto px-4 sm:px-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="mb-8">
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
                 Top Brands We Support
@@ -245,7 +245,7 @@ const Homepage = () => {
 
         {/* Why Choose Us / About Section */}
         <section id="about" className="py-14 md:py-20">
-          <div className="container mx-auto px-4 sm:px-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="text-center max-w-2xl mx-auto mb-12">
               <span className="inline-block px-3 py-1 mb-3 text-xs font-semibold uppercase tracking-wider text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 rounded-full border border-red-200 dark:border-red-900/50">
                 Why Choose SK Auto Care

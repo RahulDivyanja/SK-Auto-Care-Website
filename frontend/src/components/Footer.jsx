@@ -11,7 +11,7 @@ const Footer = () => {
       id="footer"
       className="bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-t border-slate-200 dark:border-slate-800 transition-colors duration-200"
     >
-      <div className="container mx-auto px-4 sm:px-6 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand & Socials */}
           <div className="flex flex-col items-start gap-4">
